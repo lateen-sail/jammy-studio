@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "rm -rf node_modules && pnpm install --frozen-lockfile",
   "regions": ["hnd1"],
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "jammy-studio.vercel.app"
+        }
+      ],
+      "destination": "https://jammy-studio.lateen-sail.dev/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
