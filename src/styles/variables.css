@@ -1,0 +1,75 @@
+:root {
+  --ref-color-white: #ffffff;
+  --ref-color-black: #000000;
+  --ref-color-gray-600: #5c5c5c;
+  --ref-color-yellow-400: #ffd12e;
+  --ref-color-yellow-600: #ebaa00;
+  --ref-color-orange-400: #ff8a3d;
+  --ref-color-orange-600: #e5641a;
+  --ref-color-pink-400: #ff7ab6;
+  --ref-color-pink-600: #ee4f98;
+  --ref-color-lavender-300: #b79cff;
+  --ref-color-lavender-500: #8f6cf2;
+  --ref-color-blue-600: #2f6bff;
+  --ref-color-blue-800: #1d48c9;
+  --ref-color-sky-300: #7dd3fc;
+  --ref-color-green-500: #00c27a;
+  --ref-color-green-700: #00945d;
+
+  --ref-font-family-jp: "Noto Sans JP", sans-serif;
+  --ref-font-family-display: "Mochiy Pop One", var(--ref-font-family-jp);
+  --ref-font-family-en: "Anton", var(--ref-font-family-jp);
+
+  --ref-radius-none: 0;
+  --ref-shadow-lg: 8px 8px 0 var(--ref-color-black);
+}
+
+:root {
+  --background: var(--ref-color-yellow-400);
+  --foreground: var(--ref-color-black);
+  --primary: var(--ref-color-black);
+  --primary-foreground: var(--ref-color-white);
+  --input: var(--ref-color-white);
+  --border: var(--ref-color-black);
+  --ring: var(--ref-color-black);
+
+  /* 白い入力欄の中だけで使う。色面の上では 4.5:1 に届かない */
+  --placeholder: var(--ref-color-gray-600);
+
+  --block-yellow: var(--ref-color-yellow-400);
+  --block-orange: var(--ref-color-orange-400);
+  --block-pink: var(--ref-color-pink-400);
+  --block-lavender: var(--ref-color-lavender-300);
+  --block-blue: var(--ref-color-blue-600);
+  --block-sky: var(--ref-color-sky-300);
+  --block-green: var(--ref-color-green-500);
+  --block-black: var(--ref-color-black);
+  --block-black-foreground: var(--ref-color-white);
+
+  /* 網点と塗りの強調だけに使う。文字の色にはしない */
+  --block-yellow-deep: var(--ref-color-yellow-600);
+  --block-orange-deep: var(--ref-color-orange-600);
+  --block-pink-deep: var(--ref-color-pink-600);
+  --block-lavender-deep: var(--ref-color-lavender-500);
+  --block-blue-deep: var(--ref-color-blue-800);
+  --block-green-deep: var(--ref-color-green-700);
+
+  --jam: var(--ref-color-pink-400);
+
+  /* 区画ごとに ink-* で、その区画の --block-*-deep に切り替える */
+  --halftone-ink: var(--block-yellow-deep);
+}
+
+:root {
+  --text-display-size: 2.5rem;
+  --text-heading-1-size: 2.25rem;
+  --text-heading-2-size: 1.5rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --text-display-size: 3.75rem;
+    --text-heading-1-size: 2.75rem;
+    --text-heading-2-size: 1.875rem;
+  }
+}

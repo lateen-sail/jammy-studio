@@ -1,0 +1,61 @@
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+}
+
+@theme inline {
+  --color-white: var(--ref-color-white);
+  --color-black: var(--ref-color-black);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-placeholder: var(--placeholder);
+  --color-block-yellow: var(--block-yellow);
+  --color-block-yellow-deep: var(--block-yellow-deep);
+  --color-block-orange: var(--block-orange);
+  --color-block-orange-deep: var(--block-orange-deep);
+  --color-block-pink: var(--block-pink);
+  --color-block-pink-deep: var(--block-pink-deep);
+  --color-block-lavender: var(--block-lavender);
+  --color-block-lavender-deep: var(--block-lavender-deep);
+  --color-block-blue: var(--block-blue);
+  --color-block-blue-deep: var(--block-blue-deep);
+  --color-block-sky: var(--block-sky);
+  --color-block-green: var(--block-green);
+  --color-block-green-deep: var(--block-green-deep);
+  --color-block-black: var(--block-black);
+  --color-block-black-foreground: var(--block-black-foreground);
+  --color-jam: var(--jam);
+
+  --font-sans: var(--ref-font-family-jp);
+  --font-display: var(--ref-font-family-display);
+  --font-en: var(--ref-font-family-en);
+
+  --radius: var(--ref-radius-none);
+  --shadow-lg: var(--ref-shadow-lg);
+
+  --text-display: var(--text-display-size);
+  --text-heading-1: var(--text-heading-1-size);
+  --text-heading-2: var(--text-heading-2-size);
+}
+
+@theme {
+  --text-display--line-height: 1.35;
+  --text-heading-1--line-height: 1.2;
+  --text-heading-2--line-height: 1.4;
+  --text-heading-3: 1.25rem;
+  --text-heading-3--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.7;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.6;
+
+  --container-content: 80rem;
+}
