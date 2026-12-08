@@ -7,11 +7,13 @@ import "@/styles/styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { App } from "@/App";
+
 const root = document.getElementById("root");
 if (!root) throw new Error("root の要素がない");
 
 createRoot(root).render(
   <StrictMode>
-    <h1>Jammy Studio</h1>
+    <App />
   </StrictMode>,
 );
