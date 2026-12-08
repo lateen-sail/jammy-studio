@@ -1,0 +1,360 @@
+{
+  "id": "recipe",
+  "idea": "作った料理のレシピを共有して、気に入ったレシピを保存できるアプリ",
+  "proposals": {
+    "mappy": {
+      "message": "レシピ共有アプリの画面を6つ並べたよ！レシピを探す、作る人が書く、気に入ったら保存する、の3つの流れにしたんだ。",
+      "items": [
+        {
+          "id": "home",
+          "name": "ホーム",
+          "purpose": "新しいレシピと人気のレシピを見る",
+          "kind": "page",
+          "reason": "開いたときに、作ってみたいレシピがすぐ目に入るようにしたよ！"
+        },
+        {
+          "id": "recipe-list",
+          "name": "レシピを探す",
+          "purpose": "料理名や材料でレシピを探す",
+          "parentId": "home",
+          "kind": "list",
+          "reason": "冷蔵庫にあるもので探せると、料理を始めやすいよね！"
+        },
+        {
+          "id": "recipe-detail",
+          "name": "レシピの詳細",
+          "purpose": "材料と手順を読む",
+          "parentId": "recipe-list",
+          "kind": "page",
+          "reason": "作りながら見る画面だから、材料と手順を1か所にまとめたよ！"
+        },
+        {
+          "id": "recipe-new",
+          "name": "レシピを書く",
+          "purpose": "材料と手順を書いて共有する",
+          "parentId": "home",
+          "kind": "page",
+          "reason": "書くのはまとまった作業だから、ホームから開く別の画面にしたよ！"
+        },
+        {
+          "id": "saved",
+          "name": "保存したレシピ",
+          "purpose": "保存したレシピの一覧を見る",
+          "parentId": "mypage",
+          "kind": "list",
+          "reason": "気に入ったレシピにすぐ戻れる場所があると、また作りたくなるよ！"
+        },
+        {
+          "id": "mypage",
+          "name": "マイページ",
+          "purpose": "自分が書いたレシピを見る",
+          "parentId": "home",
+          "kind": "page",
+          "reason": "自分のレシピと保存したレシピを、ここにまとめたよ！"
+        }
+      ]
+    },
+    "jenity": {
+      "message": "画面を見て、データを4つに分けたよ！材料はレシピごとに数が違うから、レシピとは別のテーブルにしたんだ。",
+      "items": [
+        {
+          "id": "users",
+          "name": "users",
+          "label": "利用者",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["mypage"],
+          "reason": "レシピを書く人も保存する人も、同じ利用者のテーブルにまとめたよ。"
+        },
+        {
+          "id": "recipes",
+          "name": "recipes",
+          "label": "レシピ",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "steps",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "minutes",
+              "type": "number",
+              "primaryKey": false,
+              "required": false
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": [
+            "home",
+            "recipe-list",
+            "recipe-detail",
+            "recipe-new",
+            "mypage"
+          ],
+          "reason": "レシピは書いた人を指すの。手順はまとめて1つの文にして、まずは簡単にしたよ。"
+        },
+        {
+          "id": "ingredients",
+          "name": "ingredients",
+          "label": "材料",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "recipe_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "recipes",
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "amount",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["recipe-detail", "recipe-new", "recipe-list"],
+          "reason": "材料はレシピごとに数がちがうから、1つの材料を1行にしたよ。材料で探すときにも使えるの！"
+        },
+        {
+          "id": "saves",
+          "name": "saves",
+          "label": "保存",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "recipe_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "recipes",
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["saved", "recipe-detail"],
+          "reason": "だれが、どのレシピを保存したかの組み合わせだから、間にテーブルをはさんだの。"
+        }
+      ]
+    },
+    "rb": {
+      "message": "画面の操作から、APIを7つに決めたよ。保存は、するとやめるで2つのAPIに分けたんだ。",
+      "items": [
+        {
+          "id": "list-recipes",
+          "method": "GET",
+          "path": "/recipes",
+          "purpose": "料理名や材料でレシピを探す",
+          "pageIds": ["home", "recipe-list"],
+          "responseExample": "{\"items\": [{\"id\": \"rp1\", \"title\": \"鶏むね肉の照り焼き\", \"minutes\": 20, \"saveCount\": 42}]}",
+          "reason": "一覧に要る、名前と時間と保存の数だけを返すんだ。材料での検索はクエリで受け取るよ。"
+        },
+        {
+          "id": "get-recipe",
+          "method": "GET",
+          "path": "/recipes/{id}",
+          "purpose": "材料と手順を読む",
+          "pageIds": ["recipe-detail"],
+          "responseExample": "{\"id\": \"rp1\", \"title\": \"鶏むね肉の照り焼き\", \"ingredients\": [{\"name\": \"鶏むね肉\", \"amount\": \"1枚\"}], \"steps\": \"1. 肉を切る\\n2. 焼く\", \"saved\": false}",
+          "reason": "詳細では材料も一緒に返すんだ。作りながら何度も読み込まなくて済むよ。"
+        },
+        {
+          "id": "create-recipe",
+          "method": "POST",
+          "path": "/recipes",
+          "purpose": "レシピを書いて共有する",
+          "pageIds": ["recipe-new"],
+          "requestExample": "{\"title\": \"豆腐のみそ汁\", \"minutes\": 10, \"ingredients\": [{\"name\": \"豆腐\", \"amount\": \"半丁\"}], \"steps\": \"1. だしを温める\\n2. 豆腐を入れる\"}",
+          "responseExample": "{\"id\": \"rp2\", \"createdAt\": \"2026-12-08T12:00:00+09:00\"}",
+          "reason": "材料はレシピと一緒に受け取るんだ。別々に送ると、途中で失敗したときに半分だけ残ってしまうからね。"
+        },
+        {
+          "id": "update-recipe",
+          "method": "PATCH",
+          "path": "/recipes/{id}",
+          "purpose": "自分のレシピを直す",
+          "pageIds": ["recipe-detail"],
+          "requestExample": "{\"minutes\": 25}",
+          "responseExample": "{\"id\": \"rp1\", \"updatedAt\": \"2026-12-08T12:30:00+09:00\"}",
+          "reason": "直したところだけを受け取るんだ。書いた人だけが直せるように、サーバーで確かめるよ。"
+        },
+        {
+          "id": "save-recipe",
+          "method": "POST",
+          "path": "/recipes/{id}/save",
+          "purpose": "レシピを保存する",
+          "pageIds": ["recipe-detail"],
+          "responseExample": "{\"saved\": true}",
+          "reason": "保存する人はログインの情報から決めるから、送るものはないんだ。"
+        },
+        {
+          "id": "unsave-recipe",
+          "method": "DELETE",
+          "path": "/recipes/{id}/save",
+          "purpose": "保存をやめる",
+          "pageIds": ["recipe-detail", "saved"],
+          "responseExample": "{\"saved\": false}",
+          "reason": "保存と同じ場所を DELETE で消すと、対になって覚えやすいんだ。"
+        },
+        {
+          "id": "list-saved",
+          "method": "GET",
+          "path": "/me/saves",
+          "purpose": "保存したレシピの一覧を読む",
+          "pageIds": ["saved"],
+          "responseExample": "{\"items\": [{\"id\": \"rp1\", \"title\": \"鶏むね肉の照り焼き\", \"savedAt\": \"2026-12-07T20:00:00+09:00\"}]}",
+          "reason": "保存したレシピは自分だけのものだから、/me の下に置いたんだ。"
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "q-mappy-1",
+      "jammy": "mappy",
+      "itemId": "saved",
+      "question": "「保存したレシピ」は、なぜマイページの下なの？",
+      "answer": "保存したレシピは、自分だけのものだからだよ！自分のことはマイページにまとめると、どこにあるか迷わないんだ。"
+    },
+    {
+      "id": "q-mappy-2",
+      "jammy": "mappy",
+      "itemId": "recipe-new",
+      "question": "「レシピを書く」は、なぜホームから開くの？",
+      "answer": "思いついたときにすぐ書けるように、入り口の近くに置いたよ！探す流れとは別の動きだから、分けたんだ。"
+    },
+    {
+      "id": "q-mappy-3",
+      "jammy": "mappy",
+      "itemId": "recipe-detail",
+      "question": "「レシピの詳細」に、なぜ材料と手順をまとめたの？",
+      "answer": "料理しながら見る画面だから、行ったり来たりさせたくないんだ！1つの画面で上から下へ読めるのがいちばんだよ。"
+    },
+    {
+      "id": "q-jenity-1",
+      "jammy": "jenity",
+      "itemId": "ingredients",
+      "question": "材料は、なぜ分けたの？",
+      "answer": "材料の数はレシピごとにばらばらなの。レシピに材料1、材料2…と並べるより、1行ずつにした方がいくつでも書けるよ！"
+    },
+    {
+      "id": "q-jenity-2",
+      "jammy": "jenity",
+      "itemId": "saves",
+      "question": "保存は、なぜテーブルにしたの？",
+      "answer": "だれが、どのレシピを保存したかの組み合わせだからだよ。テーブルにしておくと、保存の数も数えられるの！"
+    },
+    {
+      "id": "q-jenity-3",
+      "jammy": "jenity",
+      "itemId": "recipes",
+      "question": "手順は、なぜ1つの文にしたの？",
+      "answer": "手順を1行ずつ分けることもできるけど、まずは簡単に始めたの。並べ替えが要るようになったら、そのとき分ければいいよ！"
+    },
+    {
+      "id": "q-rb-1",
+      "jammy": "rb",
+      "itemId": "save-recipe",
+      "question": "保存は、なぜ POST と DELETE に分けたの？",
+      "answer": "保存するとやめるは、逆の操作だからなんだ。同じ場所に POST と DELETE を置くと、対になってわかりやすいよ。"
+    },
+    {
+      "id": "q-rb-2",
+      "jammy": "rb",
+      "itemId": "create-recipe",
+      "question": "材料は、なぜレシピと一緒に送るの？",
+      "answer": "別々に送ると、途中で失敗したときに材料のないレシピが残ってしまうんだ。1回で送れば、全部できるか、何もできないかのどちらかになるよ。"
+    },
+    {
+      "id": "q-rb-3",
+      "jammy": "rb",
+      "itemId": "list-recipes",
+      "question": "一覧に、なぜ保存の数を添えるの？",
+      "answer": "人気のレシピを並べるときに、保存の数が目安になるからなんだ。画面で数え直さなくていいように、サーバーで数えて返すよ。"
+    }
+  ],
+  "takeaways": [
+    {
+      "jammy": "mappy",
+      "text": "作る人と使う人の動きを分けると、画面が整理できるよ。書く流れと探す流れで、入り口を分けたね。"
+    },
+    {
+      "jammy": "jenity",
+      "text": "数が決まっていないものは、1行ずつのテーブルにするの。ingredients がそれだよ。"
+    },
+    {
+      "jammy": "rb",
+      "text": "一緒に成り立つものは、1回で受け取る。レシピと材料を POST /recipes でまとめて送ったよ。"
+    }
+  ]
+}

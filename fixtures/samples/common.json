@@ -1,0 +1,296 @@
+{
+  "id": "common",
+  "idea": "",
+  "proposals": {
+    "mappy": {
+      "message": "記録して見返すアプリとして、画面を5つ並べたよ！書く、一覧で見る、詳しく読む、の流れはどんなアプリにも出てくるんだ。",
+      "items": [
+        {
+          "id": "home",
+          "name": "ホーム",
+          "purpose": "最近の記録を見る",
+          "kind": "page",
+          "reason": "開いたら、最近のことがすぐわかるようにしたよ！"
+        },
+        {
+          "id": "entry-list",
+          "name": "記録の一覧",
+          "purpose": "記録を並べて見る、絞り込む",
+          "parentId": "home",
+          "kind": "list",
+          "reason": "記録が増えても見返せるように、一覧と絞り込みを用意したよ！"
+        },
+        {
+          "id": "entry-detail",
+          "name": "記録の詳細",
+          "purpose": "1つの記録を詳しく読む",
+          "parentId": "entry-list",
+          "kind": "page",
+          "reason": "一覧から選んだ記録を、全部読める画面にしたよ！"
+        },
+        {
+          "id": "entry-new",
+          "name": "記録を書く",
+          "purpose": "新しい記録を書いて残す",
+          "parentId": "home",
+          "kind": "page",
+          "reason": "書くことに集中できるように、別の画面にしたよ！"
+        },
+        {
+          "id": "mypage",
+          "name": "マイページ",
+          "purpose": "自分の情報と、記録の数を見る",
+          "parentId": "home",
+          "kind": "page",
+          "reason": "どれだけ続けたかが見えると、続ける力になるよ！"
+        }
+      ]
+    },
+    "jenity": {
+      "message": "画面を見て、データを3つに分けたよ！分類は記録とは別にしておくと、名前を変えても全部の記録に効くんだ。",
+      "items": [
+        {
+          "id": "users",
+          "name": "users",
+          "label": "利用者",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["mypage"],
+          "reason": "記録を書く人を、1つのテーブルにまとめたよ。"
+        },
+        {
+          "id": "categories",
+          "name": "categories",
+          "label": "分類",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["entry-list", "entry-new"],
+          "reason": "分類の名前を1か所に置くと、名前を直したときに全部の記録へ効くの！"
+        },
+        {
+          "id": "entries",
+          "name": "entries",
+          "label": "記録",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "category_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "categories",
+              "required": false
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["home", "entry-list", "entry-detail", "entry-new"],
+          "reason": "記録は書いた人と分類を指すよ。分類は選ばなくても書けるように、なくてもいい項目にしたの。"
+        }
+      ]
+    },
+    "rb": {
+      "message": "画面の操作から、APIを6つに決めたよ。作る、読む、直す、消すの4つの形は、多くのアプリで同じなんだ。",
+      "items": [
+        {
+          "id": "list-entries",
+          "method": "GET",
+          "path": "/entries",
+          "purpose": "記録を並べて読む、絞り込む",
+          "pageIds": ["home", "entry-list"],
+          "responseExample": "{\"items\": [{\"id\": \"en1\", \"title\": \"はじめての記録\", \"categoryName\": \"日記\", \"createdAt\": \"2026-12-08T08:00:00+09:00\"}], \"nextCursor\": null}",
+          "reason": "記録は増えていくから、少しずつ読めるように次の位置も返すんだ。"
+        },
+        {
+          "id": "get-entry",
+          "method": "GET",
+          "path": "/entries/{id}",
+          "purpose": "1つの記録を読む",
+          "pageIds": ["entry-detail"],
+          "responseExample": "{\"id\": \"en1\", \"title\": \"はじめての記録\", \"body\": \"今日から記録をつける。\", \"categoryName\": \"日記\"}",
+          "reason": "詳細で本文まで返すんだ。一覧では本文を返さずに軽くしているよ。"
+        },
+        {
+          "id": "create-entry",
+          "method": "POST",
+          "path": "/entries",
+          "purpose": "新しい記録を書いて残す",
+          "pageIds": ["entry-new"],
+          "requestExample": "{\"title\": \"2日目\", \"body\": \"続けてみる。\", \"categoryId\": \"c1\"}",
+          "responseExample": "{\"id\": \"en2\", \"createdAt\": \"2026-12-08T09:00:00+09:00\"}",
+          "reason": "書いた人はログインの情報から決めるから、送るのは中身だけなんだ。"
+        },
+        {
+          "id": "update-entry",
+          "method": "PATCH",
+          "path": "/entries/{id}",
+          "purpose": "記録を直す",
+          "pageIds": ["entry-detail"],
+          "requestExample": "{\"title\": \"はじめての記録（直した）\"}",
+          "responseExample": "{\"id\": \"en1\", \"updatedAt\": \"2026-12-08T09:30:00+09:00\"}",
+          "reason": "直したところだけを受け取るんだ。全部送り直さなくていいよ。"
+        },
+        {
+          "id": "delete-entry",
+          "method": "DELETE",
+          "path": "/entries/{id}",
+          "purpose": "記録を消す",
+          "pageIds": ["entry-detail"],
+          "responseExample": "{\"deleted\": true}",
+          "reason": "書いた人だけが消せるように、サーバーで確かめるんだ。"
+        },
+        {
+          "id": "list-categories",
+          "method": "GET",
+          "path": "/categories",
+          "purpose": "分類を読む",
+          "pageIds": ["entry-list", "entry-new"],
+          "responseExample": "{\"items\": [{\"id\": \"c1\", \"name\": \"日記\"}, {\"id\": \"c2\", \"name\": \"勉強\"}]}",
+          "reason": "絞り込みと書く画面の両方で、分類の選択肢に使うんだ。"
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "q-mappy-1",
+      "jammy": "mappy",
+      "itemId": "entry-new",
+      "question": "「記録を書く」は、なぜ一覧の下じゃないの？",
+      "answer": "書くのは、見返すのとは別の動きだからだよ！ホームからすぐ書けると、思いついたことを逃さないんだ。"
+    },
+    {
+      "id": "q-mappy-2",
+      "jammy": "mappy",
+      "itemId": "entry-detail",
+      "question": "一覧と詳細は、なぜ分けたの？",
+      "answer": "一覧はたくさん並べて選ぶ場所、詳細は1つを読む場所だよ！役目を分けると、どちらも見やすくなるんだ。"
+    },
+    {
+      "id": "q-mappy-3",
+      "jammy": "mappy",
+      "question": "このサンプルは、なぜ「記録」のアプリなの？",
+      "answer": "書いたものを一覧で見返す形は、多くのアプリの土台になっているからだよ！自分のアイデアに置きかえて読んでみてね。"
+    },
+    {
+      "id": "q-jenity-1",
+      "jammy": "jenity",
+      "itemId": "categories",
+      "question": "分類は、なぜテーブルにしたの？",
+      "answer": "記録ごとに分類の名前を書くと、名前を変えたいときに全部直さなきゃいけないの。1か所に置いて ID で指せば、直すのは1回だけだよ！"
+    },
+    {
+      "id": "q-jenity-2",
+      "jammy": "jenity",
+      "itemId": "entries",
+      "question": "category_id は、なぜなくてもいいの？",
+      "answer": "分類を決めてからじゃないと書けないと、手が止まっちゃうでしょ？あとから分類できるように、なくてもいい項目にしたの。"
+    },
+    {
+      "id": "q-jenity-3",
+      "jammy": "jenity",
+      "itemId": "categories",
+      "question": "分類に、なぜ user_id があるの？",
+      "answer": "分類は人それぞれだからだよ。自分の分類だけが選べるように、だれの分類かを持たせたの！"
+    },
+    {
+      "id": "q-rb-1",
+      "jammy": "rb",
+      "itemId": "list-entries",
+      "question": "一覧のAPIは、なぜ本文を返さないの？",
+      "answer": "一覧では題名だけで選べるから、本文まで返すと重くなるだけなんだ。本文は詳細のAPIで返すよ。"
+    },
+    {
+      "id": "q-rb-2",
+      "jammy": "rb",
+      "itemId": "update-entry",
+      "question": "直すのは、なぜ PATCH なの？",
+      "answer": "直したところだけを送れるからなんだ。PUT にすると、変えていない項目まで送り直すことになるよ。"
+    },
+    {
+      "id": "q-rb-3",
+      "jammy": "rb",
+      "itemId": "list-entries",
+      "question": "nextCursor は、何のためにあるの？",
+      "answer": "記録が多いとき、続きをどこから読むかを伝えるためなんだ。ページの番号より、途中で記録が増えてもずれにくいよ。"
+    }
+  ],
+  "takeaways": [
+    {
+      "jammy": "mappy",
+      "text": "書く、一覧で見る、詳しく読む。この3つの画面は、多くのアプリの土台になるよ。"
+    },
+    {
+      "jammy": "jenity",
+      "text": "同じ名前を何度も書くものは、テーブルに分けて ID で指すの。categories がそれだよ。"
+    },
+    {
+      "jammy": "rb",
+      "text": "作る、読む、直す、消す。この4つの形がそろうと、APIの見通しがよくなるよ。"
+    }
+  ]
+}

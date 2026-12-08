@@ -1,0 +1,395 @@
+{
+  "id": "reading",
+  "idea": "読んだ本の感想を記録して、友だちにおすすめの本をすすめられるアプリ",
+  "proposals": {
+    "mappy": {
+      "message": "読書記録アプリの画面を6つ並べたよ！本を探して、感想を書いて、すすめられた本をマイページで見る流れにしたんだ。",
+      "items": [
+        {
+          "id": "home",
+          "name": "ホーム",
+          "purpose": "最近の感想と、すすめられた本の数を見る",
+          "kind": "page",
+          "reason": "アプリを開いたら、まず友だちの動きと自分への通知がわかるようにしたよ！"
+        },
+        {
+          "id": "book-search",
+          "name": "本を探す",
+          "purpose": "書名や著者名で本を探す",
+          "parentId": "home",
+          "kind": "list",
+          "reason": "感想を書くにも、すすめるにも、まず本を見つける必要があるからだよ！"
+        },
+        {
+          "id": "book-detail",
+          "name": "本の詳細",
+          "purpose": "本の情報と、みんなの感想を読む",
+          "parentId": "book-search",
+          "kind": "page",
+          "reason": "1冊の本について、情報と感想を1か所で見られると迷わないよね！"
+        },
+        {
+          "id": "review-new",
+          "name": "感想を書く",
+          "purpose": "読んだ本の感想を書いて残す",
+          "parentId": "book-detail",
+          "kind": "page",
+          "reason": "感想は本ごとに書くから、本の詳細から開く子の画面にしたよ！"
+        },
+        {
+          "id": "mypage",
+          "name": "マイページ",
+          "purpose": "自分の感想と、すすめた本を見る",
+          "parentId": "home",
+          "kind": "page",
+          "reason": "自分の記録をまとめて見返せる場所があると、続けやすいよ！"
+        },
+        {
+          "id": "recommended",
+          "name": "すすめられた本",
+          "purpose": "友だちからすすめられた本の一覧を見る",
+          "parentId": "mypage",
+          "kind": "list",
+          "reason": "すすめられた本は自分だけのものだから、マイページの下に置いたよ！"
+        }
+      ]
+    },
+    "jenity": {
+      "message": "マッピーの画面を見て、データを4つに分けたよ！「本」と「感想」を分けたのは、同じ本に何人も感想を書けるようにするためなんだ。",
+      "items": [
+        {
+          "id": "users",
+          "name": "users",
+          "label": "利用者",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["home", "mypage"],
+          "reason": "感想を書く人も、すすめる人も、すすめられる人も、みんな利用者だからまとめたよ。"
+        },
+        {
+          "id": "books",
+          "name": "books",
+          "label": "本",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "author",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "isbn",
+              "type": "string",
+              "primaryKey": false,
+              "required": false
+            }
+          ],
+          "pageIds": ["book-search", "book-detail"],
+          "reason": "同じ本の情報を何度も書かないように、本だけのテーブルにしたよ。"
+        },
+        {
+          "id": "reviews",
+          "name": "reviews",
+          "label": "感想",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "book_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "books",
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "rating",
+              "type": "number",
+              "primaryKey": false,
+              "required": false
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["book-detail", "review-new", "mypage"],
+          "reason": "感想を本に直接持たせると、1冊に1つしか書けないから、間にテーブルをはさんだよ。"
+        },
+        {
+          "id": "recommendations",
+          "name": "recommendations",
+          "label": "おすすめ",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "from_user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "to_user_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "users",
+              "required": true
+            },
+            {
+              "name": "book_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "books",
+              "required": true
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "primaryKey": false,
+              "required": false
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["recommended", "mypage"],
+          "reason": "だれが、だれに、どの本をすすめたかを残したいから、テーブルにしたの。"
+        }
+      ]
+    },
+    "rb": {
+      "message": "画面の操作から、APIを8つに決めたよ。それぞれ、画面が必要なものだけを返すんだ。",
+      "items": [
+        {
+          "id": "list-books",
+          "method": "GET",
+          "path": "/books",
+          "purpose": "書名や著者名で本を探す",
+          "pageIds": ["book-search"],
+          "responseExample": "{\"items\": [{\"id\": \"b1\", \"title\": \"星の王子さま\", \"author\": \"サン＝テグジュペリ\"}], \"total\": 1}",
+          "reason": "「本を探す」で一覧を出すために使うんだ。検索の言葉はクエリで受け取るよ。"
+        },
+        {
+          "id": "get-book",
+          "method": "GET",
+          "path": "/books/{id}",
+          "purpose": "1冊の本の情報を読む",
+          "pageIds": ["book-detail"],
+          "responseExample": "{\"id\": \"b1\", \"title\": \"星の王子さま\", \"author\": \"サン＝テグジュペリ\", \"isbn\": \"9784102122044\"}",
+          "reason": "本の詳細に出す情報を、1冊分だけ返すんだ。"
+        },
+        {
+          "id": "list-book-reviews",
+          "method": "GET",
+          "path": "/books/{id}/reviews",
+          "purpose": "1冊の本への感想を読む",
+          "pageIds": ["book-detail"],
+          "responseExample": "{\"items\": [{\"id\": \"r1\", \"userName\": \"ゆい\", \"body\": \"大人になってから読むと、刺さる一言が多い。\", \"rating\": 5}]}",
+          "reason": "感想は数が増えるから、本の情報とは分けて、あとから読めるようにしたんだ。"
+        },
+        {
+          "id": "create-review",
+          "method": "POST",
+          "path": "/reviews",
+          "purpose": "感想を書いて残す",
+          "pageIds": ["review-new"],
+          "requestExample": "{\"bookId\": \"b1\", \"body\": \"何度読んでも新しい発見がある。\", \"rating\": 4}",
+          "responseExample": "{\"id\": \"r2\", \"createdAt\": \"2026-12-08T10:00:00Z\"}",
+          "reason": "「感想を書く」ボタンが、このAPIになるんだ。だれが書いたかは、ログインの情報から決めるよ。"
+        },
+        {
+          "id": "delete-review",
+          "method": "DELETE",
+          "path": "/reviews/{id}",
+          "purpose": "自分の感想を消す",
+          "pageIds": ["mypage"],
+          "responseExample": "{\"deleted\": true}",
+          "reason": "書いた人だけが消せるように、サーバーで持ち主を確かめるんだ。"
+        },
+        {
+          "id": "get-me",
+          "method": "GET",
+          "path": "/me",
+          "purpose": "自分の情報と、感想の数を読む",
+          "pageIds": ["home", "mypage"],
+          "responseExample": "{\"id\": \"u1\", \"name\": \"つむぎ\", \"reviewCount\": 12, \"recommendedCount\": 3}",
+          "reason": "ホームとマイページの両方で使う、自分の情報をまとめて返すんだ。"
+        },
+        {
+          "id": "list-my-recommendations",
+          "method": "GET",
+          "path": "/me/recommendations",
+          "purpose": "すすめられた本の一覧を読む",
+          "pageIds": ["recommended"],
+          "responseExample": "{\"items\": [{\"id\": \"rc1\", \"fromUserName\": \"ゆい\", \"book\": {\"id\": \"b1\", \"title\": \"星の王子さま\"}, \"message\": \"冬に読みたい一冊\"}]}",
+          "reason": "すすめられた本は自分だけが見るものだから、/me の下に置いたんだ。"
+        },
+        {
+          "id": "create-recommendation",
+          "method": "POST",
+          "path": "/recommendations",
+          "purpose": "友だちに本をすすめる",
+          "pageIds": ["book-detail"],
+          "requestExample": "{\"toUserId\": \"u2\", \"bookId\": \"b1\", \"message\": \"絶対好きだと思う！\"}",
+          "responseExample": "{\"id\": \"rc2\", \"createdAt\": \"2026-12-08T10:05:00Z\"}",
+          "reason": "すすめる相手と本だけを受け取るよ。すすめた人はログインの情報から決めるんだ。"
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "q-mappy-1",
+      "jammy": "mappy",
+      "itemId": "book-detail",
+      "question": "「本の詳細」は、なぜ「本を探す」の下にしたの？",
+      "answer": "本の詳細には、探した本を選んで入ることが多いからだよ！上下のつながりにすると、戻る場所もわかりやすいんだ。"
+    },
+    {
+      "id": "q-mappy-2",
+      "jammy": "mappy",
+      "itemId": "review-new",
+      "question": "「感想を書く」は、なぜ別の画面にしたの？",
+      "answer": "感想は長くなることもあるから、書くことに集中できる画面にしたよ！本の詳細から開くから、どの本の感想かも迷わないね。"
+    },
+    {
+      "id": "q-mappy-3",
+      "jammy": "mappy",
+      "itemId": "recommended",
+      "question": "「すすめられた本」は、なぜマイページの下なの？",
+      "answer": "すすめられた本は、自分だけに届くものだからだよ！自分のことはマイページにまとめると、探しやすいんだ。"
+    },
+    {
+      "id": "q-mappy-4",
+      "jammy": "mappy",
+      "question": "画面は、なぜ6つにしたの？",
+      "answer": "本を探す、感想を書く、すすめる、の3つができれば、まず使えるからだよ！足りない画面は、あとから足せばいいんだ。"
+    },
+    {
+      "id": "q-jenity-1",
+      "jammy": "jenity",
+      "itemId": "recommendations",
+      "question": "「おすすめ」は、なぜテーブルにしたの？",
+      "answer": "だれが、だれに、どの本をすすめたかを残したいからだよ。テーブルにしておくと、あとから「すすめられた本の一覧」を出せるんだ。"
+    },
+    {
+      "id": "q-jenity-2",
+      "jammy": "jenity",
+      "itemId": "reviews",
+      "question": "感想は、なぜ分けたの？",
+      "answer": "本のテーブルに感想を入れると、1冊に1つしか書けなくなっちゃうの。分けておけば、何人でも、何回でも書けるよ！"
+    },
+    {
+      "id": "q-jenity-3",
+      "jammy": "jenity",
+      "itemId": "books",
+      "question": "本は、なぜ分けたの？",
+      "answer": "同じ本の書名や著者を、感想のたびに書くのはもったいないでしょ？本は1回だけ書いて、ほかのテーブルからは ID で指すの。"
+    },
+    {
+      "id": "q-jenity-4",
+      "jammy": "jenity",
+      "itemId": "recommendations",
+      "question": "おすすめに、なぜ利用者の ID が2つあるの？",
+      "answer": "すすめた人と、すすめられた人の、両方が利用者だからだよ。名前を from と to に分けて、どっちがどっちかわかるようにしたの！"
+    },
+    {
+      "id": "q-rb-1",
+      "jammy": "rb",
+      "itemId": "create-review",
+      "question": "感想を書くAPIは、なぜ POST /reviews なの？",
+      "answer": "新しい感想を1つ作る操作だから、POST にしたんだ。どの本の感想かは、送る中身の bookId で伝えるよ。"
+    },
+    {
+      "id": "q-rb-2",
+      "jammy": "rb",
+      "itemId": "list-my-recommendations",
+      "question": "すすめられた本は、なぜ /me の下にしたの？",
+      "answer": "自分あての情報だけを返すAPIだからなんだ。/me にしておけば、ほかの人の一覧を取られる心配もないよ。"
+    },
+    {
+      "id": "q-rb-3",
+      "jammy": "rb",
+      "itemId": "list-book-reviews",
+      "question": "本の感想は、なぜ本の詳細と別のAPIなの？",
+      "answer": "感想は増え続けるから、本の情報と一緒に返すと重くなるんだ。分けておけば、感想だけを少しずつ読めるよ。"
+    },
+    {
+      "id": "q-rb-4",
+      "jammy": "rb",
+      "question": "書いた人の ID は、なぜ送らないの？",
+      "answer": "送られた ID をそのまま信じると、ほかの人のふりができてしまうんだ。だれが書いたかは、サーバーがログインの情報から決めるよ。"
+    }
+  ],
+  "takeaways": [
+    {
+      "jammy": "mappy",
+      "text": "画面から考えると、データが決めやすいよ。「本の詳細」に出すものが、books と reviews の項目になったね。"
+    },
+    {
+      "jammy": "jenity",
+      "text": "多対多は、間にテーブルをはさむの。reviews を置いたから、1冊に何人でも感想を書けるよ。"
+    },
+    {
+      "jammy": "rb",
+      "text": "APIは画面の操作から決める。「感想を書く」ボタンが POST /reviews になったよ。"
+    }
+  ]
+}
