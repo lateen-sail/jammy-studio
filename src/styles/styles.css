@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./variables.css";
+@import "./theme.css";
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+    outline-color: var(--color-ring);
+  }
+
+  html {
+    caret-color: var(--color-foreground);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-block-black);
+    color: var(--color-block-black-foreground);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  ::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  p,
+  label {
+    text-wrap: pretty;
+    word-break: auto-phrase;
+  }
+}
+
+/* 網点。ジャムの形（jam-*）で切り抜いて使う */
+@utility halftone {
+  background-image: radial-gradient(var(--halftone-ink) 30%, transparent 32%);
+  background-size: 0.5rem 0.5rem;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+@utility jam-orange {
+  mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 2A48 48 0 1 1 49.9 2ZM50 8A42 42 0 1 0 50.1 8Z'/%3E%3Cpath d='M50 50L87.9 52.7A38 38 0 0 1 78.7 74.9Z'/%3E%3Cpath d='M50 50L74.9 78.7A38 38 0 0 1 52.7 87.9Z'/%3E%3Cpath d='M50 50L47.3 87.9A38 38 0 0 1 25.1 78.7Z'/%3E%3Cpath d='M50 50L21.3 74.9A38 38 0 0 1 12.1 52.7Z'/%3E%3Cpath d='M50 50L12.1 47.3A38 38 0 0 1 21.3 25.1Z'/%3E%3Cpath d='M50 50L25.1 21.3A38 38 0 0 1 47.3 12.1Z'/%3E%3Cpath d='M50 50L52.7 12.1A38 38 0 0 1 74.9 21.3Z'/%3E%3Cpath d='M50 50L78.7 25.1A38 38 0 0 1 87.9 47.3Z'/%3E%3C/svg%3E");
+}
+
+@utility jam-strawberry {
+  mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M50 112C25 100 8 70 12 48C16 30 34 28 50 34C66 28 84 30 88 48C92 70 75 100 50 112Z'/%3E%3Cpath d='M50 36L34 22L44 24L40 10L50 20L60 10L56 24L66 22Z'/%3E%3C/svg%3E");
+}
+
+@utility jam-blueberry {
+  mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'%3E%3Ccircle cx='36' cy='68' r='30'/%3E%3Ccircle cx='86' cy='72' r='28'/%3E%3Ccircle cx='62' cy='34' r='26'/%3E%3Cpath d='M62 10L56 2L62 5L68 2Z'/%3E%3C/svg%3E");
+}
+
+@utility jam-splat {
+  mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 30C120 28 126 50 142 46C162 42 178 60 172 80C167 97 188 106 182 126C176 150 150 146 140 162C128 180 104 176 92 166C78 155 58 170 43 156C28 142 40 120 29 105C17 88 28 64 48 62C66 60 74 32 100 30Z'/%3E%3Ccircle cx='182' cy='38' r='9'/%3E%3Ccircle cx='24' cy='178' r='11'/%3E%3Ccircle cx='192' cy='172' r='6'/%3E%3Ccircle cx='14' cy='58' r='5'/%3E%3Ccircle cx='120' cy='192' r='5'/%3E%3C/svg%3E");
+}
+
+/* 区画ごとの網点の色 */
+@utility ink-yellow {
+  --halftone-ink: var(--block-yellow-deep);
+}
+
+@utility ink-orange {
+  --halftone-ink: var(--block-orange-deep);
+}
+
+@utility ink-pink {
+  --halftone-ink: var(--block-pink-deep);
+}
+
+@utility ink-lavender {
+  --halftone-ink: var(--block-lavender-deep);
+}
+
+@utility ink-blue {
+  --halftone-ink: var(--block-blue-deep);
+}
+
+@utility ink-green {
+  --halftone-ink: var(--block-green-deep);
+}
