@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 /** クラスが CSS の規則を作るかを、1つずつ組み立てて確かめる */
 function generates(candidate: string) {
-  const selector = `.${candidate.replaceAll(/[:/[\]().]/g, "\\$&")}`;
+  const selector = `.${candidate.replaceAll(/[\\:/[\]().]/g, "\\$&")}`;
   return build([candidate]).includes(selector);
 }
 
