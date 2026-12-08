@@ -1,0 +1,372 @@
+{
+  "id": "circle",
+  "idea": "サークルの活動日を知らせて、メンバーが出欠を返せるアプリ",
+  "proposals": {
+    "mappy": {
+      "message": "サークルの出欠アプリの画面を6つ並べたよ！幹事は活動日を作って、メンバーは出欠を返す。2人の動きを分けて考えたんだ。",
+      "items": [
+        {
+          "id": "home",
+          "name": "ホーム",
+          "purpose": "次の活動日と、自分の出欠を見る",
+          "kind": "page",
+          "reason": "いちばん知りたいのは「次はいつ？行くって返した？」だから、ホームに出したよ！"
+        },
+        {
+          "id": "event-list",
+          "name": "活動日の一覧",
+          "purpose": "これからの活動日を並べて見る",
+          "parentId": "home",
+          "kind": "list",
+          "reason": "先の予定もまとめて見られると、出欠を返し忘れにくいよ！"
+        },
+        {
+          "id": "event-detail",
+          "name": "活動日の詳細",
+          "purpose": "場所と時間、だれが来るかを見る",
+          "parentId": "event-list",
+          "kind": "page",
+          "reason": "活動日を選んだら、詳しいことと参加する人が1か所でわかるようにしたよ！"
+        },
+        {
+          "id": "attendance",
+          "name": "出欠を返す",
+          "purpose": "参加、欠席、未定を選んで返す",
+          "parentId": "event-detail",
+          "kind": "page",
+          "reason": "出欠はすぐ返せるのが大事だから、迷わない小さな画面にしたよ！"
+        },
+        {
+          "id": "event-new",
+          "name": "活動日を作る",
+          "purpose": "日時と場所を決めて、活動日を知らせる",
+          "parentId": "event-list",
+          "kind": "page",
+          "reason": "活動日を作るのは幹事だけだから、一覧から開く別の画面にしたよ！"
+        },
+        {
+          "id": "members",
+          "name": "メンバーの一覧",
+          "purpose": "サークルのメンバーを見る",
+          "parentId": "home",
+          "kind": "list",
+          "reason": "だれがメンバーかわかると、出欠の集まり具合も読みやすいよ！"
+        }
+      ]
+    },
+    "jenity": {
+      "message": "画面を見て、データを4つに分けたよ！出欠は「だれが」「どの活動日に」の組み合わせだから、それだけのテーブルにしたんだ。",
+      "items": [
+        {
+          "id": "circles",
+          "name": "circles",
+          "label": "サークル",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["home"],
+          "reason": "あとでサークルが増えても困らないように、サークルを1つのテーブルにしたよ。"
+        },
+        {
+          "id": "members",
+          "name": "members",
+          "label": "メンバー",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "circle_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "circles",
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["members", "event-detail"],
+          "reason": "幹事かどうかは role で持つの。メンバーとは別のテーブルにしなくても足りるよ！"
+        },
+        {
+          "id": "events",
+          "name": "events",
+          "label": "活動日",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "circle_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "circles",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "starts_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "place",
+              "type": "string",
+              "primaryKey": false,
+              "required": false
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["home", "event-list", "event-detail", "event-new"],
+          "reason": "活動日は何回もあるから、サークルとは分けて、1回ごとに1行にしたよ。"
+        },
+        {
+          "id": "attendances",
+          "name": "attendances",
+          "label": "出欠",
+          "fields": [
+            {
+              "name": "id",
+              "type": "id",
+              "primaryKey": true,
+              "required": true
+            },
+            {
+              "name": "event_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "events",
+              "required": true
+            },
+            {
+              "name": "member_id",
+              "type": "id",
+              "primaryKey": false,
+              "foreignKey": "members",
+              "required": true
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "primaryKey": false,
+              "required": true
+            },
+            {
+              "name": "comment",
+              "type": "string",
+              "primaryKey": false,
+              "required": false
+            },
+            {
+              "name": "updated_at",
+              "type": "date",
+              "primaryKey": false,
+              "required": true
+            }
+          ],
+          "pageIds": ["attendance", "event-detail", "home"],
+          "reason": "1人が何回も、1回に何人も出欠を返すから、間にテーブルをはさんだの。"
+        }
+      ]
+    },
+    "rb": {
+      "message": "幹事とメンバーの操作から、APIを7つに決めたよ。出欠は、返すのも直すのも同じ形で受け取るんだ。",
+      "items": [
+        {
+          "id": "list-events",
+          "method": "GET",
+          "path": "/events",
+          "purpose": "これからの活動日を読む",
+          "pageIds": ["home", "event-list"],
+          "responseExample": "{\"items\": [{\"id\": \"e1\", \"title\": \"週末の練習\", \"startsAt\": \"2026-12-13T10:00:00+09:00\", \"myStatus\": \"yes\"}]}",
+          "reason": "一覧にもホームにも、自分の出欠を添えて返すんだ。画面ごとに聞き直さなくて済むよ。"
+        },
+        {
+          "id": "get-event",
+          "method": "GET",
+          "path": "/events/{id}",
+          "purpose": "1つの活動日の詳しいことを読む",
+          "pageIds": ["event-detail"],
+          "responseExample": "{\"id\": \"e1\", \"title\": \"週末の練習\", \"startsAt\": \"2026-12-13T10:00:00+09:00\", \"place\": \"第2体育館\", \"counts\": {\"yes\": 8, \"no\": 2, \"maybe\": 3}}",
+          "reason": "詳細では、場所と出欠の数をまとめて返すんだ。"
+        },
+        {
+          "id": "list-event-attendances",
+          "method": "GET",
+          "path": "/events/{id}/attendances",
+          "purpose": "活動日に、だれが来るかを読む",
+          "pageIds": ["event-detail"],
+          "responseExample": "{\"items\": [{\"memberName\": \"ゆい\", \"status\": \"yes\", \"comment\": \"少し遅れます\"}]}",
+          "reason": "参加する人の一覧は長くなるから、活動日の情報とは分けたんだ。"
+        },
+        {
+          "id": "create-event",
+          "method": "POST",
+          "path": "/events",
+          "purpose": "活動日を作って知らせる",
+          "pageIds": ["event-new"],
+          "requestExample": "{\"title\": \"忘年会\", \"startsAt\": \"2026-12-20T18:00:00+09:00\", \"place\": \"駅前の店\"}",
+          "responseExample": "{\"id\": \"e2\", \"createdAt\": \"2026-12-08T09:00:00+09:00\"}",
+          "reason": "幹事だけが使えるように、サーバーで role を確かめるんだ。"
+        },
+        {
+          "id": "put-my-attendance",
+          "method": "PATCH",
+          "path": "/events/{id}/attendances/me",
+          "purpose": "自分の出欠を返す、直す",
+          "pageIds": ["attendance"],
+          "requestExample": "{\"status\": \"maybe\", \"comment\": \"仕事しだいです\"}",
+          "responseExample": "{\"status\": \"maybe\", \"updatedAt\": \"2026-12-08T09:30:00+09:00\"}",
+          "reason": "初めて返すときも直すときも、同じAPIで受け取るんだ。押す側は迷わないよ。"
+        },
+        {
+          "id": "list-members",
+          "method": "GET",
+          "path": "/members",
+          "purpose": "サークルのメンバーを読む",
+          "pageIds": ["members"],
+          "responseExample": "{\"items\": [{\"id\": \"m1\", \"name\": \"ゆい\", \"role\": \"organizer\"}, {\"id\": \"m2\", \"name\": \"つむぎ\", \"role\": \"member\"}]}",
+          "reason": "メンバーの一覧に要る、名前と役割だけを返すんだ。"
+        },
+        {
+          "id": "delete-event",
+          "method": "DELETE",
+          "path": "/events/{id}",
+          "purpose": "中止になった活動日を消す",
+          "pageIds": ["event-detail"],
+          "responseExample": "{\"deleted\": true}",
+          "reason": "消すと出欠も一緒に消えるから、幹事だけが使えるようにするんだ。"
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "q-mappy-1",
+      "jammy": "mappy",
+      "itemId": "attendance",
+      "question": "「出欠を返す」は、なぜ別の画面にしたの？",
+      "answer": "出欠はさっと返したいから、選ぶことだけに集中できる画面にしたよ！活動日の詳細から開くから、どの日の出欠かも迷わないね。"
+    },
+    {
+      "id": "q-mappy-2",
+      "jammy": "mappy",
+      "itemId": "event-new",
+      "question": "「活動日を作る」は、なぜ一覧の下なの？",
+      "answer": "活動日を作ったら、一覧に並ぶからだよ！作ったあとに一覧へ戻ると、ちゃんと増えたのがわかるんだ。"
+    },
+    {
+      "id": "q-mappy-3",
+      "jammy": "mappy",
+      "itemId": "home",
+      "question": "ホームに、なぜ次の活動日を出すの？",
+      "answer": "開いた人がいちばん知りたいのが、次の予定だからだよ！ホームで返事まで済むと、もっと楽になるね。"
+    },
+    {
+      "id": "q-jenity-1",
+      "jammy": "jenity",
+      "itemId": "attendances",
+      "question": "出欠は、なぜテーブルにしたの？",
+      "answer": "出欠は「だれが」「どの活動日に」の組み合わせなの。メンバーや活動日に入れると書ききれないから、間にテーブルを置いたよ！"
+    },
+    {
+      "id": "q-jenity-2",
+      "jammy": "jenity",
+      "itemId": "members",
+      "question": "幹事は、なぜ別のテーブルにしないの？",
+      "answer": "幹事も、メンバーの1人だからだよ。role を持たせれば足りるのに、テーブルを増やすと同じ人を2回書くことになっちゃう。"
+    },
+    {
+      "id": "q-jenity-3",
+      "jammy": "jenity",
+      "itemId": "circles",
+      "question": "サークルのテーブルは、なぜ要るの？",
+      "answer": "今は1つのサークルでも、2つ目ができたら困るでしょ？最初から分けておくと、あとで直すのが少なくて済むの！"
+    },
+    {
+      "id": "q-rb-1",
+      "jammy": "rb",
+      "itemId": "put-my-attendance",
+      "question": "出欠は、なぜ PATCH で受け取るの？",
+      "answer": "出欠は1人に1つで、返すたびに上書きするものだからなんだ。作るか直すかを、押す側が気にしなくていいよ。"
+    },
+    {
+      "id": "q-rb-2",
+      "jammy": "rb",
+      "itemId": "list-events",
+      "question": "一覧に、なぜ自分の出欠も添えるの？",
+      "answer": "一覧を見て「まだ返してない」と気づけると、すぐ動けるからなんだ。画面が要るものを、1回で返すのがコツだよ。"
+    },
+    {
+      "id": "q-rb-3",
+      "jammy": "rb",
+      "itemId": "create-event",
+      "question": "活動日を作るAPIは、なぜ幹事だけなの？",
+      "answer": "だれでも作れると、知らない活動日が増えてしまうんだ。サーバーで役割を確かめて、守るんだよ。"
+    }
+  ],
+  "takeaways": [
+    {
+      "jammy": "mappy",
+      "text": "使う人が2種類いるときは、それぞれの動きから画面を考えるよ。幹事は作る、メンバーは返す、で画面が分かれたね。"
+    },
+    {
+      "jammy": "jenity",
+      "text": "「だれが」「どれに」の組み合わせは、間のテーブルにするの。attendances がそれだよ。"
+    },
+    {
+      "jammy": "rb",
+      "text": "作るか直すかで迷う操作は、1つのAPIで受け取ると使いやすい。出欠の PATCH がその形だよ。"
+    }
+  ]
+}
