@@ -46,6 +46,16 @@
     text-wrap: pretty;
     word-break: auto-phrase;
   }
+
+  /* 動きを減らす設定のときは、すべての動きを止める（NFR-014） */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 /* 網点。ジャムの形（jam-*）で切り抜いて使う */
@@ -96,4 +106,18 @@
 
 @utility ink-green {
   --halftone-ink: var(--block-green-deep);
+}
+
+/* 文字のリンク。ホバーかフォーカスで、ジャムの色の太い下線を左から塗る */
+@utility spread-link {
+  background-image: linear-gradient(var(--jam), var(--jam));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 0.4em;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 0.4em;
+  }
 }
