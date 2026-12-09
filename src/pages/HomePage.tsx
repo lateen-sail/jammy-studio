@@ -4,8 +4,8 @@ import { useProposal } from "@/features/studio/hooks/useProposal";
 import { pickSample } from "@/lib/jammySamples";
 import type { PageItem } from "@/types/work";
 
-/** アイデアを送り、マッピーの提案を1件表示する骨組み。#13 で画面の枠に置き換える */
-export function App() {
+/** ホームの枠。アイデアを送り、マッピーの提案を1件表示する骨組みを置く。中身は #19 で作る */
+export function HomePage() {
   const ideaId = useId();
   const proposalId = useId();
   const [page, setPage] = useState<PageItem>();
@@ -22,7 +22,7 @@ export function App() {
   }
 
   return (
-    <main>
+    <>
       <h1>Jammy Studio</h1>
       <form onSubmit={(event) => void handleSubmit(event)}>
         <label htmlFor={ideaId}>どんなアプリを作りたい？</label>
@@ -45,6 +45,6 @@ export function App() {
           </ul>
         ) : null}
       </section>
-    </main>
+    </>
   );
 }
