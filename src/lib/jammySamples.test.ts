@@ -136,6 +136,8 @@ describe("requestProposal", () => {
   });
 
   it("[1004] 返す前に1秒待つ", async () => {
+    // 読み込みは実際の非同期のため、先に済ませて待ちの時間だけを測る
+    await import("../../fixtures/samples/reading.json");
     const onDone = vi.fn();
     void requestProposal({ sampleId: "reading", jammy: "mappy" }).then(onDone);
 
