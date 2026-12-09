@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "./render";
 
 describe("renderWithProviders", () => {
-  it("[401] 渡した要素を描画する", () => {
+  it("[401] 渡した要素を描画する", async () => {
     renderWithProviders(<h1>Jammy Studio</h1>);
 
+    // ルーターは描画を非同期に始めるため、表示されるまで待つ（DE03）
     expect(
-      screen.getByRole("heading", { name: "Jammy Studio" }),
+      await screen.findByRole("heading", { name: "Jammy Studio" }),
     ).toBeInTheDocument();
   });
 });
