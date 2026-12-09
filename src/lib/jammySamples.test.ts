@@ -136,10 +136,14 @@ describe("requestProposal", () => {
   });
 
   it("[1004] 返す前に1秒待つ", async () => {
-    // 読み込みは実際の非同期のため、先に済ませて待ちの時間だけを測る
-    await import("../../fixtures/samples/reading.json");
+    // 実際の読み込みは時間を進めても終わるとは限らないため、すぐ返す読み込みで待ちの時間だけを測る
+    const client = createSampleClient(
+      loaders(() => Promise.resolve(fixture("reading"))),
+    );
     const onDone = vi.fn();
-    void requestProposal({ sampleId: "reading", jammy: "mappy" }).then(onDone);
+    void client
+      .requestProposal({ sampleId: "reading", jammy: "mappy" })
+      .then(onDone);
 
     await vi.advanceTimersByTimeAsync(999);
     expect(onDone).not.toHaveBeenCalled();
