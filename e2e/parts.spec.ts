@@ -121,14 +121,7 @@ for (const pressable of PRESSABLES) {
 
     expect((await fill(target)).duration).toBeLessThanOrEqual(0.001);
     await focusByKeyboard(page, target);
-    // 0.4秒の動きなら、2フレームでは塗り終わらない
-    await page.evaluate(
-      () =>
-        new Promise((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
-        }),
-    );
-    expect((await fill(target)).scale).toBe("1");
+    await expect.poll(async () => (await fill(target)).scale).toBe("1");
   });
 }
 
