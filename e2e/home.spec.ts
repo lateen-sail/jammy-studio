@@ -82,7 +82,7 @@ test("[1901] アイデアを渡すと、作品ができてスタジオのマッ�
   await submit(page);
 
   await expect(page).toHaveURL(/\/studio\/[\w-]+\?step=mappy$/);
-  await expect(page.getByText("マッピーのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "マッピー" })).toBeVisible();
   expect(await savedWorks(page)).toHaveLength(1);
 });
 

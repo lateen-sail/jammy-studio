@@ -1,44 +1,5 @@
-import type { Page } from "@playwright/test";
-
 import { expect, test } from "./support/test";
-
-// src/types/work.ts の Work の形。e2e は @/ の別名を解決しないため型を写さない
-const WORK = {
-  id: "0b6e2f4a-6b1c-4c2e-9d0a-2f7f3c1a5e01",
-  idea: "読んだ本の感想を記録して、友だちにすすめたい",
-  title: "読んだ本の感想を記録して、友だちにすすめ",
-  sampleId: "reading",
-  current: "mappy",
-  proposals: {},
-  createdAt: "2026-12-01T00:00:00.000Z",
-  updatedAt: "2026-12-01T00:00:00.000Z",
-};
-
-/** workStorage と同じ形で、idb-keyval の既定の置き場所へ作品を入れる */
-async function seedWork(page: Page, work: typeof WORK) {
-  await page.goto("/");
-  await page.evaluate(
-    (stored) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("keyval-store");
-        open.onupgradeneeded = () => open.result.createObjectStore("keyval");
-        open.onerror = () => {
-          reject(new Error("IndexedDB を開けない"));
-        };
-        open.onsuccess = () => {
-          const transaction = open.result.transaction("keyval", "readwrite");
-          transaction
-            .objectStore("keyval")
-            .put({ version: 1, work: stored }, `work:${stored.id}`);
-          transaction.oncomplete = () => {
-            open.result.close();
-            resolve();
-          };
-        };
-      }),
-    work,
-  );
-}
+import { seedWork, WORK, workWith } from "./support/works";
 
 const PAGES = [
   {
@@ -92,16 +53,16 @@ for (const { path, heading, title } of PAGES) {
 test("[1301] スタジオは step のクエリのステップを開き、ないときは作品の今のステップを開く", async ({
   page,
 }) => {
-  await seedWork(page, WORK);
+  await seedWork(page, workWith("mappy"));
 
   await page.goto(`/studio/${WORK.id}`);
-  await expect(page.getByText("マッピーのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "マッピー" })).toBeVisible();
 
   await page.goto(`/studio/${WORK.id}?step=jenity`);
-  await expect(page.getByText("ジェニティのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ジェニティ" })).toBeVisible();
 
   await page.goto(`/studio/${WORK.id}?step=unknown`);
-  await expect(page.getByText("マッピーのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ジェニティ" })).toBeVisible();
 });
 
 test("[1303] 知らないURLでは、見つからないことを伝え、ホームへ戻れる", async ({

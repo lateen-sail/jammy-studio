@@ -1,29 +1,30 @@
 import { getRouteApi } from "@tanstack/react-router";
 
 import { WorkNotFound } from "@/components/my/WorkNotFound";
+import { StudioLayout } from "@/features/studio/components/StudioLayout";
+import { useStep } from "@/features/studio/hooks/useStep";
 import { useWork } from "@/hooks/useWork";
-import type { JammyKey } from "@/types/work";
+import type { Work } from "@/types/work";
 
 const routeApi = getRouteApi("/studio/$workId");
 
-const JAMMY_NAMES: Record<JammyKey, string> = {
-  mappy: "マッピー",
-  jenity: "ジェニティ",
-  rb: "アールビー",
+type StudioProps = {
+  work: Work;
+  update: ReturnType<typeof useWork>["update"];
 };
 
-/** スタジオの枠。中身は #20 から作る */
+function Studio({ work, update }: StudioProps) {
+  const { step } = useStep(work, update);
+
+  return <StudioLayout work={work} step={step} />;
+}
+
+/** スタジオ */
 export function StudioPage() {
   const { workId } = routeApi.useParams();
-  const { step } = routeApi.useSearch();
-  const { work, status } = useWork(workId);
+  const { work, status, update } = useWork(workId);
 
   if (status === "loading") return <p role="status">作品を読み込んでいます</p>;
   if (!work) return <WorkNotFound />;
-  return (
-    <>
-      <h1>{work.title}</h1>
-      <p>{JAMMY_NAMES[step ?? work.current]}のステップ</p>
-    </>
-  );
+  return <Studio work={work} update={update} />;
 }
