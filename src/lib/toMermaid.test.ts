@@ -1,11 +1,8 @@
 import mermaid from "mermaid";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  entitiesToMermaid,
-  sitemapToMermaid,
-} from "@/features/studio/utils/toMermaid";
 import { requestProposal } from "@/lib/jammySamples";
+import { entitiesToMermaid, sitemapToMermaid } from "@/lib/toMermaid";
 import { SAMPLE_IDS } from "@/types/sample";
 import type { EntityItem, PageItem } from "@/types/work";
 

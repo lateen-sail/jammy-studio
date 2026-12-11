@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entityRelations } from "@/features/studio/utils/entityRelations";
+import { entityRelations } from "@/lib/entityRelations";
 import type { EntityItem } from "@/types/work";
 
 function entity(id: string, foreignKeys: string[] = []): EntityItem {

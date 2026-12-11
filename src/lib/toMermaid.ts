@@ -1,5 +1,5 @@
-import { entityRelations } from "@/features/studio/utils/entityRelations";
-import { fieldKeys } from "@/features/studio/utils/fieldKeys";
+import { entityRelations } from "@/lib/entityRelations";
+import { fieldKeys } from "@/lib/fieldKeys";
 import type { EntityItem, PageItem } from "@/types/work";
 
 /** 半角の記号から、同じ形の全角の記号までの文字コードの差 */

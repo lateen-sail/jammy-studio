@@ -3,7 +3,7 @@ import { ItemList } from "@/features/studio/components/ItemList";
 import { ItemRow } from "@/features/studio/components/ItemRow";
 import type { RemovedItem } from "@/features/studio/components/ProposalStep";
 import { PAGE_KIND_LABELS } from "@/features/studio/utils/pageKinds";
-import { sitemapToMermaid } from "@/features/studio/utils/toMermaid";
+import { sitemapToMermaid } from "@/lib/toMermaid";
 import type { PageItem } from "@/types/work";
 
 type SitemapViewProps = {

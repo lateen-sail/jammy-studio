@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatJson } from "@/features/studio/utils/formatJson";
+import { formatJson } from "@/lib/formatJson";
 
 describe("formatJson", () => {
   it("[2502] JSON を整形する", () => {

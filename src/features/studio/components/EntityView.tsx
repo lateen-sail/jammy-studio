@@ -3,9 +3,9 @@ import { ErTable } from "@/features/studio/components/ErTable";
 import { ItemList } from "@/features/studio/components/ItemList";
 import { ItemRow } from "@/features/studio/components/ItemRow";
 import type { RemovedItem } from "@/features/studio/components/ProposalStep";
-import { entityRelations } from "@/features/studio/utils/entityRelations";
-import { joinOrNone, pageNames } from "@/features/studio/utils/factText";
-import { entitiesToMermaid } from "@/features/studio/utils/toMermaid";
+import { entityRelations } from "@/lib/entityRelations";
+import { joinOrNone, pageNames } from "@/lib/factText";
+import { entitiesToMermaid } from "@/lib/toMermaid";
 import type { EntityItem, PageItem } from "@/types/work";
 
 type EntityViewProps = {

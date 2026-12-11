@@ -2,6 +2,7 @@ import { getRouteApi, Navigate } from "@tanstack/react-router";
 
 import { WorkNotFound } from "@/components/my/WorkNotFound";
 import { isToastReady, resolveStep } from "@/features/studio/utils/stepState";
+import { ExportActions } from "@/features/toast/components/ExportActions";
 import { Takeaways } from "@/features/toast/components/Takeaways";
 import { ToastContents } from "@/features/toast/components/ToastContents";
 import { ToastCover } from "@/features/toast/components/ToastCover";
@@ -24,6 +25,7 @@ function Toast({ work, update }: ToastProps) {
       <ToastCover work={work} />
       <Takeaways takeaways={takeaways} error={error} retry={retry} />
       <ToastContents work={work} />
+      <ExportActions work={work} />
     </>
   );
 }

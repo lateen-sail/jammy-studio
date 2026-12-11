@@ -2,8 +2,8 @@ import { Check, Copy } from "lucide-react";
 import { useId } from "react";
 
 import { IconButton } from "@/components/my/action/IconButton";
-import { formatJson } from "@/features/studio/utils/formatJson";
 import { useCopy } from "@/hooks/useCopy";
+import { formatJson } from "@/lib/formatJson";
 
 type JsonExampleProps = {
   label: string;
