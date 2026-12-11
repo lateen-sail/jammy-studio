@@ -41,7 +41,11 @@ async function seedWork(page: Page, work: typeof WORK) {
 }
 
 const PAGES = [
-  { path: "/", heading: "Jammy Studio", title: "ホーム | Jammy Studio" },
+  {
+    path: "/",
+    heading: /^アイデアを入れたら、\s*ジャミー\s*と設計しよう$/,
+    title: "ホーム | Jammy Studio",
+  },
   { path: "/works", heading: "作品", title: "作品 | Jammy Studio" },
   { path: "/jammies", heading: "ジャミー", title: "ジャミー | Jammy Studio" },
   {
@@ -111,7 +115,10 @@ test("[1303] 知らないURLでは、見つからないことを伝え、ホー�
   await page.getByRole("link", { name: "ホームへ戻る" }).click();
   await expect(page).toHaveURL("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Jammy Studio" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /^アイデアを入れたら、\s*ジャミー\s*と設計しよう$/,
+    }),
   ).toBeVisible();
 });
 
