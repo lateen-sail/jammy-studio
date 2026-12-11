@@ -80,7 +80,7 @@ test("[2702] 考え中のあと、3人の学んだポイントが表示され、
   page,
 }) => {
   await open(page);
-  await expect(page.getByRole("status")).toContainText(
+  await expect(points(page).getByRole("status")).toContainText(
     "学んだポイントをまとめているよ",
   );
 
