@@ -1,0 +1,3 @@
+overrides:
+  # mermaid 11 が使う版に脆弱性がある（GHSA-238p-pmpm-9mq7）。mermaid を12以上に上げたら外す
+  katex: ^0.18.2

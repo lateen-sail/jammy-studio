@@ -11,6 +11,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // .size-limit.mjs が、初回に読み込むファイルを調べるのに使う
+  build: { manifest: true },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

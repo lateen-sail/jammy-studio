@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { requestProposal, SampleError } from "@/lib/jammySamples";
 import type { SampleId } from "@/types/sample";
-import type { JammyKey, Proposal, ProposalItems } from "@/types/work";
+import type { JammyKey, Proposal, ProposalItems, Work } from "@/types/work";
+
+type UpdateWork = (change: (work: Work) => Work) => void;
 
 type Status = "idle" | "thinking" | "done" | "error";
 
 /** ジャミーに提案を頼み、考え中と失敗の状態を持つ */
-export function useProposal() {
+function useProposalRequest() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<SampleError>();
   const controllerRef = useRef<AbortController>(undefined);
@@ -47,4 +49,33 @@ export function useProposal() {
   );
 
   return { request, status, error };
+}
+
+/** 作品の提案を返す。なければ読み込み、作品に入れる */
+export function useProposal<K extends JammyKey>(
+  work: Work,
+  jammy: K,
+  update: UpdateWork,
+) {
+  const { request, error } = useProposalRequest();
+  const { sampleId } = work;
+  const proposal: Work["proposals"][K] = work.proposals[jammy];
+  const isMissing = proposal === undefined;
+
+  const load = useCallback(async () => {
+    const loaded = await request({ sampleId, jammy });
+    if (!loaded) return;
+    update((current) => ({
+      ...current,
+      proposals: { ...current.proposals, [jammy]: loaded },
+    }));
+  }, [jammy, request, sampleId, update]);
+
+  useEffect(() => {
+    if (isMissing) void load();
+  }, [isMissing, load]);
+
+  const retry = useCallback(() => void load(), [load]);
+
+  return { proposal, error, retry };
 }
