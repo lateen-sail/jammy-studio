@@ -1,4 +1,5 @@
 import { expect, test } from "./support/test";
+import { sampleWork, seedWork, WORK } from "./support/works";
 
 type VrtPage = { taskId: string; name: string; path: string };
 
@@ -17,5 +18,27 @@ for (const { taskId, name, path } of PAGES) {
     await page.goto(path);
 
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+  });
+}
+
+const STEPS = [
+  { step: "mappy", diagram: "サイトマップの図" },
+  { step: "jenity" },
+  { step: "rb" },
+];
+
+for (const { step, diagram } of STEPS) {
+  test(`[2504] スタジオの ${step} の見た目が基準の画像と同じ @vrt`, async ({
+    page,
+  }) => {
+    await seedWork(page, sampleWork("mappy", "jenity"));
+    await page.goto(`/studio/${WORK.id}?step=${step}`);
+    await expect(page.getByRole("button", { name: "作り直す" })).toBeVisible();
+    if (diagram)
+      await expect(page.getByRole("img", { name: diagram })).toBeVisible();
+
+    await expect(page).toHaveScreenshot(`studio-${step}.png`, {
+      fullPage: true,
+    });
   });
 }
