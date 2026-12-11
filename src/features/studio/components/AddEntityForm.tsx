@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AddForm } from "@/features/studio/components/AddForm";
+import { PagesField } from "@/features/studio/components/PagesField";
 import { TextField } from "@/features/studio/components/TextField";
+import { readPageIds } from "@/features/studio/utils/readPageIds";
 import { readText } from "@/features/studio/utils/readText";
 import { validateTableName } from "@/features/studio/utils/validateTableName";
 import {
@@ -53,9 +55,7 @@ export function AddEntityForm({
         name,
         label,
         fields: [{ name: "id", type: "id", primaryKey: true, required: true }],
-        pageIds: pages
-          .map(({ id }) => id)
-          .filter((id) => data.getAll("pageIds").includes(id)),
+        pageIds: readPageIds(data, pages),
       });
   }
 
@@ -75,27 +75,7 @@ export function AddEntityForm({
         spellCheck={false}
         error={errors.name}
       />
-      {pages.length > 0 ? (
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className="mb-2 text-body-sm font-bold">使う画面</legend>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {pages.map(({ id, name }) => (
-              <label
-                key={id}
-                className="flex min-w-0 items-center gap-2 text-body-sm wrap-anywhere"
-              >
-                <input
-                  type="checkbox"
-                  name="pageIds"
-                  value={id}
-                  className="size-6 shrink-0 accent-block-black"
-                />
-                {name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
+      <PagesField pages={pages} />
     </AddForm>
   );
 }

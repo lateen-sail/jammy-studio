@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import type { Page } from "@playwright/test";
 
 type Confirmed = "mappy" | "jenity" | "rb";
@@ -24,6 +26,30 @@ export function workWith(...confirmed: Confirmed[]): SeedWork {
       confirmed.map((jammy) => [
         jammy,
         { jammy, items: [], message: `${jammy}の提案`, status: "confirmed" },
+      ]),
+    ),
+  };
+}
+
+type Sample = {
+  proposals: Record<Confirmed, { message: string; items: unknown[] }>;
+};
+
+/** 見本の提案が3つとも入り、渡したステップが確定した作品 */
+export function sampleWork(...confirmed: Confirmed[]): SeedWork {
+  const { proposals } = JSON.parse(
+    readFileSync("fixtures/samples/reading.json", "utf8"),
+  ) as Sample;
+  return {
+    ...WORK,
+    proposals: Object.fromEntries(
+      (["mappy", "jenity", "rb"] as const).map((jammy) => [
+        jammy,
+        {
+          jammy,
+          ...proposals[jammy],
+          status: confirmed.includes(jammy) ? "confirmed" : "proposed",
+        },
       ]),
     ),
   };

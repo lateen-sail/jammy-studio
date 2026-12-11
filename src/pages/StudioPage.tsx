@@ -1,6 +1,7 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 
 import { WorkNotFound } from "@/components/my/WorkNotFound";
+import { EndpointStep } from "@/features/studio/components/EndpointStep";
 import { EntityStep } from "@/features/studio/components/EntityStep";
 import { SitemapStep } from "@/features/studio/components/SitemapStep";
 import { StudioLayout } from "@/features/studio/components/StudioLayout";
@@ -18,6 +19,7 @@ type StudioProps = {
 
 function Studio({ work, update }: StudioProps) {
   const { step, go } = useStep(work, update);
+  const navigate = useNavigate();
 
   function confirmAndGo(jammy: JammyKey, next: JammyKey) {
     update((current) => confirmStep(current, jammy));
@@ -41,6 +43,19 @@ function Studio({ work, update }: StudioProps) {
           update={update}
           onConfirm={() => {
             confirmAndGo("jenity", "rb");
+          }}
+        />
+      ) : null}
+      {step === "rb" ? (
+        <EndpointStep
+          work={work}
+          update={update}
+          onConfirm={() => {
+            update((current) => confirmStep(current, "rb"));
+            void navigate({
+              to: "/toast/$workId",
+              params: { workId: work.id },
+            });
           }}
         />
       ) : null}

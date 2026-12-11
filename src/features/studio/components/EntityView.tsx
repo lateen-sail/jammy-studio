@@ -4,6 +4,7 @@ import { ItemList } from "@/features/studio/components/ItemList";
 import { ItemRow } from "@/features/studio/components/ItemRow";
 import type { RemovedItem } from "@/features/studio/components/ProposalStep";
 import { entityRelations } from "@/features/studio/utils/entityRelations";
+import { joinOrNone, pageNames } from "@/features/studio/utils/factText";
 import { entitiesToMermaid } from "@/features/studio/utils/toMermaid";
 import type { EntityItem, PageItem } from "@/types/work";
 
@@ -16,11 +17,6 @@ type EntityViewProps = {
   onRemove: (id: string) => void;
   onUndo: () => void;
 };
-
-function joinOrNone(texts: string[], separator: string) {
-  // 同じテーブルを2回指す関係は、1つにまとめる
-  return [...new Set(texts)].join(separator) || "なし";
-}
 
 /** データの ER図と一覧 */
 export function EntityView({
@@ -58,12 +54,7 @@ export function EntityView({
         },
         {
           label: "使う画面",
-          value: joinOrNone(
-            pages
-              .filter((page) => pageIds.includes(page.id))
-              .map((page) => page.name),
-            "、",
-          ),
+          value: pageNames(pages, pageIds),
         },
       ]}
       reason={reason}
