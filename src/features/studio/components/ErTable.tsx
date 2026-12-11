@@ -1,4 +1,4 @@
-import { fieldKeys } from "@/features/studio/utils/fieldKeys";
+import { fieldKeys } from "@/lib/fieldKeys";
 import type { EntityItem } from "@/types/work";
 
 type ErTableProps = Pick<EntityItem, "name" | "label" | "fields">;

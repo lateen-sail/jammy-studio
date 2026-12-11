@@ -2,7 +2,7 @@ import { ItemList } from "@/features/studio/components/ItemList";
 import { ItemRow } from "@/features/studio/components/ItemRow";
 import { JsonExample } from "@/features/studio/components/JsonExample";
 import type { RemovedItem } from "@/features/studio/components/ProposalStep";
-import { pageNames } from "@/features/studio/utils/factText";
+import { pageNames } from "@/lib/factText";
 import type { EndpointItem, PageItem } from "@/types/work";
 
 type EndpointViewProps = {
