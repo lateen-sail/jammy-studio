@@ -302,13 +302,28 @@ function pixel(image: Locator, x: number, y: number) {
   );
 }
 
-for (const { name, jam, lid } of [
-  { name: "マッピー", jam: "rgb(243, 182, 13)", lid: "rgb(157, 215, 10)" },
-  { name: "ジェニティ", jam: "rgb(210, 33, 33)", lid: "rgb(251, 200, 47)" },
-  { name: "アールビー", jam: "rgb(138, 87, 234)", lid: "rgb(237, 71, 71)" },
+for (const { key, name, jam, lid } of [
+  {
+    key: "mappy",
+    name: "マッピー",
+    jam: "rgb(243, 182, 13)",
+    lid: "rgb(157, 215, 10)",
+  },
+  {
+    key: "jenity",
+    name: "ジェニティ",
+    jam: "rgb(210, 33, 33)",
+    lid: "rgb(251, 200, 47)",
+  },
+  {
+    key: "rb",
+    name: "アールビー",
+    jam: "rgb(138, 87, 234)",
+    lid: "rgb(237, 71, 71)",
+  },
 ]) {
   test(`[1701] ${name}が、Figma の形と色の瓶で描かれる`, async ({ page }) => {
-    const image = page.getByRole("img", { name });
+    const image = page.locator(`img[data-art="${key}"]`);
 
     expect(await pixel(image, 0.5, 0.72)).toBe(jam);
     expect(await pixel(image, 0.5, 0.07)).toBe(lid);
@@ -376,5 +391,48 @@ for (const { art, mask, ink } of [
     });
     expect(style.maskImage).toContain(mask);
     expect(style.backgroundImage).toContain(ink);
+  });
+}
+
+function thinkingJammy(page: Page, message: string) {
+  return page.getByRole("status").filter({ hasText: message }).getByRole("img");
+}
+
+for (const message of [
+  "画面を並べているよ",
+  "データを分けているの",
+  "APIの形を決めているんだ",
+]) {
+  test(`[1801] 「${message}」の間、ジャミーが左右に揺れ続ける`, async ({
+    page,
+  }) => {
+    const angles = await thinkingJammy(page, message).evaluate((element) => {
+      const animation = element.getAnimations().at(0);
+      if (!animation) throw new Error("動きがない");
+      const timing = animation.effect?.getComputedTiming();
+      if (timing?.iterations !== Infinity) throw new Error("揺れ続けていない");
+      animation.pause();
+      return [0, 0.25, 0.5, 0.75].map((progress) => {
+        animation.currentTime = Number(timing.duration) * progress;
+        return Number.parseFloat(getComputedStyle(element).rotate);
+      });
+    });
+
+    expect(Math.min(...angles)).toBeLessThan(0);
+    expect(Math.max(...angles)).toBeGreaterThan(0);
+  });
+
+  test(`[1804] 動きを減らす設定では、「${message}」の間もジャミーが揺れない`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await showParts(page, html);
+    const jammy = thinkingJammy(page, message);
+
+    const count = await jammy.evaluate(
+      (element) => element.getAnimations().length,
+    );
+    expect(count).toBe(0);
+    await expect(jammy).toHaveCSS("rotate", "0deg");
   });
 }
