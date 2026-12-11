@@ -111,6 +111,37 @@
   --halftone-ink: var(--block-green-deep);
 }
 
+@keyframes spread-in {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+/* 見出しの強調。ナイフでひと塗りしたような帯を、文字の下に1回だけ左から塗る。色は --spread */
+@utility spread {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+
+  &::before {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: 0.067em;
+    left: -2px;
+    z-index: -1;
+    height: 0.467em;
+    background-color: var(--spread);
+    border-radius: 0.2em 0.5em 0.3em 0.6em / 0.6em 0.3em 0.5em 0.2em;
+    transform-origin: left;
+    animation: spread-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+  }
+}
+
 /* 文字のリンク。ホバーかフォーカスで、ジャムの色の太い下線を左から塗る */
 @utility spread-link {
   background-image: linear-gradient(var(--jam), var(--jam));

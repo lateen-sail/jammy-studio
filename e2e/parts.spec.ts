@@ -9,6 +9,18 @@ const BLACK = "rgb(0, 0, 0)";
 const WHITE = "rgb(255, 255, 255)";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
+/** variables.css の --block-yellow（--ref-color-yellow-400） */
+const YELLOW = "rgb(255, 209, 46)";
+
+/** variables.css の --block-*-deep */
+const SPREADS = [
+  { color: "yellow", band: "rgb(235, 170, 0)" },
+  { color: "orange", band: "rgb(229, 100, 26)" },
+  { color: "pink", band: "rgb(238, 79, 152)" },
+  { color: "blue", band: "rgb(29, 72, 201)" },
+  { color: "green", band: "rgb(0, 148, 93)" },
+] as const;
+
 const PRESSABLES = [
   { role: "button", name: "主なボタン" },
   { role: "button", name: "線のボタン" },
@@ -156,3 +168,120 @@ test("[1502] JamTag が少し傾いた白い札で表示される", async ({ pag
   await expect(tag).toHaveCSS("border-color", BLACK);
   await expect(tag).toHaveCSS("rotate", "-2deg");
 });
+
+function bubble(page: Page, text: string) {
+  return page.getByRole("main").getByText(text);
+}
+
+/** しっぽが、吹き出しの各辺からはみ出した長さ */
+function tailOverhang(locator: Locator) {
+  return locator.evaluate((element) => {
+    const tail = element.querySelector("svg");
+    if (!tail) throw new Error("しっぽがない");
+    const box = element.getBoundingClientRect();
+    const tip = tail.getBoundingClientRect();
+    return {
+      bottom: Math.max(0, tip.bottom - box.bottom),
+      right: Math.max(0, tip.right - box.right),
+      left: Math.max(0, box.left - tip.left),
+      top: Math.max(0, box.top - tip.top),
+    };
+  });
+}
+
+for (const tail of ["bottom", "right", "left"] as const) {
+  test(`[1601] tail が ${tail} の吹き出しは、しっぽがその向きにだけ出る`, async ({
+    page,
+  }) => {
+    const overhang = await tailOverhang(bubble(page, `しっぽが${tail}の`));
+
+    for (const [side, length] of Object.entries(overhang)) {
+      if (side === tail) expect(length).toBeGreaterThan(5);
+      else expect(length).toBe(0);
+    }
+  });
+}
+
+test("[1601] 吹き出しは白い面、learner は黄の面で、しっぽも同じ色になる", async ({
+  page,
+}) => {
+  for (const [text, color] of [
+    ["しっぽがbottomの", WHITE],
+    ["利用者の質問", YELLOW],
+  ] as const) {
+    const target = bubble(page, text);
+    await expect(target).toHaveCSS("background-color", color);
+    await expect(target).toHaveCSS("border-color", BLACK);
+    await expect(target).toHaveCSS("border-width", "2px");
+    await expect(target.locator("svg")).toHaveCSS("fill", color);
+    await expect(target.locator("svg")).toHaveCSS("stroke", BLACK);
+  }
+});
+
+function spread(page: Page, color: string) {
+  return page.getByRole("heading", { name: `${color}の帯` }).locator("span");
+}
+
+function band(locator: Locator) {
+  return locator.evaluate((element) => {
+    const style = getComputedStyle(element, "::before");
+    return {
+      color: style.backgroundColor,
+      origin: style.transformOrigin.split(" ")[0],
+      scale: style.scale,
+      isShown:
+        Number.parseFloat(style.width) > 0 &&
+        Number.parseFloat(style.height) > 0,
+    };
+  });
+}
+
+for (const { color, band: bandColor } of SPREADS) {
+  test(`[1602] ${color} の帯が、開いたときに1回だけ左から塗られる`, async ({
+    page,
+  }) => {
+    const target = spread(page, color);
+
+    const iterations = await target.evaluate((element) => {
+      const animations = element.getAnimations({ subtree: true });
+      const animation = animations.at(0);
+      if (!animation || animations.length > 1) {
+        throw new Error("動きが1つではない");
+      }
+      animation.pause();
+      animation.currentTime = 0;
+      return animation.effect?.getComputedTiming().iterations;
+    });
+    expect(iterations).toBe(1);
+    expect(await band(target)).toMatchObject({
+      color: bandColor,
+      origin: "0px",
+      scale: "0 1",
+    });
+
+    await target.evaluate((element) => {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        animation.finish();
+      }
+    });
+    expect((await band(target)).scale).toBe("1");
+  });
+
+  test(`[1603] 動きを減らす設定では、${color} の帯が塗られた状態で表示される`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await showParts(page, html);
+    const target = spread(page, color);
+
+    const count = await target.evaluate(
+      (element) => element.getAnimations({ subtree: true }).length,
+    );
+    expect(count).toBe(0);
+    expect(await band(target)).toMatchObject({
+      color: bandColor,
+      scale: "none",
+      isShown: true,
+    });
+  });
+}
