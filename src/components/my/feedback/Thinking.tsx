@@ -13,9 +13,9 @@ const MESSAGES: Record<JammyKey, string> = {
 /** ジャミーが考えている表示 */
 export function Thinking({ jammy }: ThinkingProps) {
   return (
-    <div role="status" className="flex items-center gap-5">
+    <div role="status" className="flex min-w-0 items-center gap-5">
       <Jammy jammy={jammy} size={160} className="shrink-0 sway" />
-      <Bubble tail="left" className="min-w-0">
+      <Bubble tail="left" className="min-w-0 wrap-anywhere">
         {MESSAGES[jammy]}
       </Bubble>
     </div>

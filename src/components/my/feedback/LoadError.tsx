@@ -21,10 +21,10 @@ const MESSAGES: Record<SampleError["kind"], string> = {
 /** サンプルの読み込みの失敗を、ジャミーが謝って伝える表示 */
 export function LoadError({ jammy, error, onRetry }: LoadErrorProps) {
   return (
-    <div className="flex flex-col items-start gap-5">
-      <div role="alert" className="flex items-center gap-5">
+    <div className="flex min-w-0 flex-col items-start gap-5">
+      <div role="alert" className="flex max-w-full items-center gap-5">
         <Jammy jammy={jammy} size={160} className="shrink-0" />
-        <Bubble tail="left" className="max-w-md min-w-0">
+        <Bubble tail="left" className="max-w-md min-w-0 wrap-anywhere">
           {MESSAGES[error.kind]}
         </Bubble>
       </div>

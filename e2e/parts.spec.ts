@@ -436,3 +436,35 @@ for (const message of [
     await expect(jammy).toHaveCSS("rotate", "0deg");
   });
 }
+
+for (const role of ["status", "alert"] as const) {
+  test(`[1802] 幅の狭い画面でも、${role} の吹き出しと文がはみ出さない`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+
+    const overflows = await page
+      .getByRole("main")
+      .getByRole(role)
+      .locator("p")
+      .evaluateAll((bubbles) =>
+        bubbles.map((bubble) => {
+          const stage = bubble.closest("main")?.lastElementChild;
+          if (!stage) throw new Error("部品の置き場がない");
+          const limit =
+            stage.getBoundingClientRect().right -
+            Number.parseFloat(getComputedStyle(stage).paddingRight);
+          return {
+            box: Math.max(0, bubble.getBoundingClientRect().right - limit),
+            text: bubble.scrollWidth - bubble.clientWidth,
+          };
+        }),
+      );
+
+    expect(overflows).not.toHaveLength(0);
+    for (const { box, text } of overflows) {
+      expect(box).toBeLessThan(1);
+      expect(text).toBe(0);
+    }
+  });
+}
