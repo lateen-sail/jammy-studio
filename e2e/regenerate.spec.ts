@@ -48,10 +48,13 @@ const REGENERATED_NAMES = [
   "設定",
 ];
 
+/** 提案の列 */
+function proposal(page: Page) {
+  return page.getByRole("region", { name: /^画面\s*のつながり$/ });
+}
+
 function headings(page: Page) {
-  return page
-    .getByRole("region", { name: /^画面\s*のつながり$/ })
-    .getByRole("heading", { level: 3 });
+  return proposal(page).getByRole("heading", { level: 3 });
 }
 
 function regenerateButton(page: Page) {
@@ -134,8 +137,9 @@ test("[2302] 作り直して確定すると、後ろのステップが作り直�
 test("[2303] 読み直しの間も前の提案が見え、直す操作はできない", async ({
   page,
 }) => {
-  await open(page);
+  // スタジオを開くと質問のためにサンプルを読むため、開く前に止める
   const release = await holdSample(page);
+  await open(page);
 
   await regenerateButton(page).click();
 
@@ -162,32 +166,32 @@ test("[2303] 読み直しの間も前の提案が見え、直す操作はでき�
 test("[2304] 読み直しに失敗しても前の提案が残り、「もう一度」で読み直せる", async ({
   page,
 }) => {
-  await open(page);
   await page.route(SAMPLE_CHUNK, (route) => route.abort());
+  await open(page);
 
   await regenerateButton(page).click();
 
-  await expect(page.getByRole("alert")).toContainText("ごめんね");
+  await expect(proposal(page).getByRole("alert")).toContainText("ごめんね");
   await expect(headings(page)).toHaveText(EDITED_NAMES);
   await expect(
     page.getByRole("button", { name: "確定してジェニティに渡す" }),
   ).toBeEnabled();
   await page.unroute(SAMPLE_CHUNK);
 
-  await page.getByRole("button", { name: "もう一度" }).click();
+  await proposal(page).getByRole("button", { name: "もう一度" }).click();
 
   await expect(regenerateButton(page)).toBeFocused();
   await expect(headings(page)).toHaveText(REGENERATED_NAMES);
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(proposal(page).getByRole("alert")).toHaveCount(0);
 });
 
 test("[2304] 失敗したあとに開き直しても、直した内容が残る", async ({
   page,
 }) => {
-  await open(page);
   await page.route(SAMPLE_CHUNK, (route) => route.abort());
+  await open(page);
   await regenerateButton(page).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(proposal(page).getByRole("alert")).toBeVisible();
 
   await page.reload();
 
@@ -211,18 +215,19 @@ test("[2303][2304] 読み直し中も失敗したあとも WCAG 2.2 AA を満た
   page,
 }) => {
   const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-  await open(page);
+  // スタジオを開くと質問のためにサンプルを読むため、開く前に止める
   const release = await holdSample(page);
+  await open(page);
   await regenerateButton(page).click();
   await expect(page.getByText("サンプルを読み直しています")).toBeVisible();
   const loading = await new AxeBuilder({ page }).withTags(tags).analyze();
   expect(loading.violations).toEqual([]);
 
   release();
-  await page.reload();
   await page.route(SAMPLE_CHUNK, (route) => route.abort());
+  await page.reload();
   await regenerateButton(page).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(proposal(page).getByRole("alert")).toBeVisible();
   const failed = await new AxeBuilder({ page }).withTags(tags).analyze();
   expect(failed.violations).toEqual([]);
 });

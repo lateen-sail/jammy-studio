@@ -6,6 +6,8 @@ import { JammyTalk } from "@/features/studio/components/JammyTalk";
 import { SampleNotice } from "@/features/studio/components/SampleNotice";
 import { StaleNotice } from "@/features/studio/components/StaleNotice";
 import { StepNav } from "@/features/studio/components/StepNav";
+import { useAnswer } from "@/features/studio/hooks/useAnswer";
+import { AskContext } from "@/features/studio/hooks/useAsk";
 import type { JammyKey, Work } from "@/types/work";
 
 type StudioLayoutProps = {
@@ -36,6 +38,32 @@ export function StudioLayout({ work, step, children }: StudioLayoutProps) {
       bodyRef.current?.focus();
   }, [step]);
 
+  const answer = useAnswer(work, step);
+  const lastTurnRef = useRef<HTMLDivElement>(null);
+  const shouldFocusTurnRef = useRef(false);
+
+  // 一覧から聞いたときは、離れた所に出る答えへ移す
+  useEffect(() => {
+    if (shouldFocusTurnRef.current) lastTurnRef.current?.focus();
+    shouldFocusTurnRef.current = false;
+  });
+
+  function findAsk(itemId: string) {
+    const questions = answer.questions.filter(
+      (question) => question.itemId === itemId,
+    );
+    // 質問がいくつかあれば、まだ聞いていないものから選ぶ
+    const question =
+      questions.find(({ id }) => !answer.askedIds.includes(id)) ?? questions[0];
+    return (
+      question &&
+      (() => {
+        shouldFocusTurnRef.current = true;
+        answer.ask(question);
+      })
+    );
+  }
+
   return (
     <>
       <div className="grid border-b-2 lg:grid-cols-[1fr_auto]">
@@ -57,6 +85,8 @@ export function StudioLayout({ work, step, children }: StudioLayoutProps) {
         <JammyTalk
           jammy={step}
           message={work.proposals[step]?.message ?? JAMMIES[step].motto}
+          answer={answer}
+          lastTurnRef={lastTurnRef}
         />
         <section
           aria-labelledby={headingId}
@@ -74,7 +104,9 @@ export function StudioLayout({ work, step, children }: StudioLayoutProps) {
           {work.proposals[step]?.status === "stale" ? (
             <StaleNotice jammy={step} />
           ) : null}
-          {children}
+          <AskContext value={{ findAsk, isAnswering: answer.isAnswering }}>
+            {children}
+          </AskContext>
         </section>
       </div>
     </>

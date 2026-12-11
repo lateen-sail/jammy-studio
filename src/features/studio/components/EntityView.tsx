@@ -32,6 +32,7 @@ export function EntityView({
   const rows = items.map(({ id, name, label, fields, pageIds, reason }) => (
     <ItemRow
       key={id}
+      itemId={id}
       jammy="jenity"
       title={label}
       subtitle={name}
