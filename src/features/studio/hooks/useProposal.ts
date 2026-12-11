@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { replaceProposal } from "@/features/studio/utils/editProposal";
 import { keptItems } from "@/features/studio/utils/keptItems";
-import { requestProposal, SampleError } from "@/lib/jammySamples";
+import {
+  requestProposal,
+  type SampleError,
+  toSampleError,
+} from "@/lib/jammySamples";
 import type { SampleId } from "@/types/sample";
 import type { JammyKey, Proposal, ProposalItems, Work } from "@/types/work";
 
@@ -38,11 +42,7 @@ function useProposalRequest() {
       } catch (caught) {
         // 新しい依頼か画面の移動で取り消したときは、状態を変えない
         if (controller.signal.aborted) return undefined;
-        setError(
-          caught instanceof SampleError
-            ? caught
-            : new SampleError("load", { cause: caught }),
-        );
+        setError(toSampleError(caught));
         setStatus("error");
         return undefined;
       }

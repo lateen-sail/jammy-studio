@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { requestQuestions, SampleError } from "@/lib/jammySamples";
+import {
+  requestQuestions,
+  type SampleError,
+  toSampleError,
+} from "@/lib/jammySamples";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 import type { WhyQuestion } from "@/types/sample";
 import type { JammyKey, Work } from "@/types/work";
@@ -43,11 +47,7 @@ function useQuestions(work: Work, jammy: JammyKey) {
       },
       (caught: unknown) => {
         if (isStale) return;
-        const error =
-          caught instanceof SampleError
-            ? caught
-            : new SampleError("load", { cause: caught });
-        setLoaded({ key, questions: [], error });
+        setLoaded({ key, questions: [], error: toSampleError(caught) });
       },
     );
     return () => {
