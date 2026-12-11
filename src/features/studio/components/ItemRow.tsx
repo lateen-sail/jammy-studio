@@ -3,9 +3,12 @@ import type { ComponentProps, ReactNode } from "react";
 import { Jammy } from "@/components/my/art/Jammy";
 import { Bubble } from "@/components/my/display/Bubble";
 import { ItemTitle } from "@/features/studio/components/ItemTitle";
+import { WhyButton } from "@/features/studio/components/WhyButton";
 import type { JammyKey } from "@/types/work";
 
-type ItemRowProps = ComponentProps<typeof ItemTitle> & {
+type ItemRowProps = Omit<ComponentProps<typeof ItemTitle>, "actions"> & {
+  /** 「なぜ？」を聞く項目の ID */
+  itemId?: string;
   jammy: JammyKey;
   facts: { label: string; value: string }[];
   reason?: string;
@@ -15,6 +18,7 @@ type ItemRowProps = ComponentProps<typeof ItemTitle> & {
 
 /** 提案の一覧の1行。理由をジャミーの吹き出しで添える */
 export function ItemRow({
+  itemId,
   jammy,
   facts,
   reason,
@@ -23,7 +27,12 @@ export function ItemRow({
 }: ItemRowProps) {
   return (
     <li className="flex flex-col gap-4 border-b-2 py-6">
-      <ItemTitle {...titleProps} />
+      <ItemTitle
+        {...titleProps}
+        actions={
+          itemId ? <WhyButton itemId={itemId} title={titleProps.title} /> : null
+        }
+      />
       <dl className="grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-1 text-body-sm">
         {facts.map(({ label, value }) => (
           <div key={label} className="contents">

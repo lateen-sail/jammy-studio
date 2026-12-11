@@ -73,7 +73,7 @@ test("[2402] 各行に、項目、関係、使う画面、理由が出る", asyn
   const row = list(page).getByRole("listitem").nth(1);
   // サイトマップで変えた名前で出し、消した「本の詳細」は出さない
   await expect(row).toHaveText(
-    /本\s*books\s*項目\s*id, title, author, isbn\s*関係\s*books 1 対 多 reviews、books 1 対 多 recommendations\s*使う画面\s*図書室\s*なぜ？/,
+    /本\s*books\s*(?:なぜ？)?\s*項目\s*id, title, author, isbn\s*関係\s*books 1 対 多 reviews、books 1 対 多 recommendations\s*使う画面\s*図書室\s*なぜ？/,
   );
 });
 

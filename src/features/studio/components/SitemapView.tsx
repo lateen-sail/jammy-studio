@@ -27,6 +27,7 @@ export function SitemapView({
   const rows = items.map(({ id, name, purpose, parentId, kind, reason }) => (
     <ItemRow
       key={id}
+      itemId={id}
       jammy="mappy"
       title={name}
       facts={[

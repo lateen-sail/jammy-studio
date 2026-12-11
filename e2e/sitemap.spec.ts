@@ -70,15 +70,13 @@ test("[2101] 読み込んだ提案は作品に残り、開き直しても考え�
   await seedWork(page, WORK);
   await page.goto(STUDIO);
   await expect(rows(page)).toHaveCount(PAGE_NAMES.length);
-  const sampleRequests: string[] = [];
-  page.on("request", (request) => {
-    if (SAMPLE_CHUNK.test(request.url())) sampleRequests.push(request.url());
-  });
+  // 提案を読み込めなくても、保存した提案が出る
+  await page.route(SAMPLE_CHUNK, (route) => route.abort());
 
   await page.reload();
 
   await expect(rows(page)).toHaveCount(PAGE_NAMES.length);
-  expect(sampleRequests).toEqual([]);
+  await expect(page.getByText("画面を並べているよ")).toHaveCount(0);
 });
 
 test("[2101] 本番の CSP でも図が表示される", async ({ page }) => {

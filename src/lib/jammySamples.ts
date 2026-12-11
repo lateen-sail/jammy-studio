@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 import {
   type Sample,
   type SampleId,
@@ -15,8 +16,6 @@ export const SAMPLE_IDEAS = {
 
 /** ジャミーが考える様子を見せる時間 */
 const THINKING_MS = 1000;
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 const ERROR_DETAILS = {
   load: "サンプルを読み込めませんでした",
@@ -63,7 +62,7 @@ function mergeItems<T extends { id: string }>(
 
 function think(signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
-  if (window.matchMedia(REDUCED_MOTION).matches) return Promise.resolve();
+  if (prefersReducedMotion()) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       clearTimeout(timer);
