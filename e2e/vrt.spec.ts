@@ -45,3 +45,11 @@ for (const { step, diagram } of STEPS) {
     });
   });
 }
+
+test("[2705] 設計書の見た目が基準の画像と同じ @vrt", async ({ page }) => {
+  await seedWork(page, sampleWork("mappy", "jenity", "rb"));
+  await page.goto(`/toast/${WORK.id}`);
+  await expect(page.getByRole("article")).toHaveCount(3);
+
+  await expect(page).toHaveScreenshot("toast.png", { fullPage: true });
+});

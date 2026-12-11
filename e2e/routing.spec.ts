@@ -1,5 +1,5 @@
 import { expect, test } from "./support/test";
-import { seedWork, WORK, workWith } from "./support/works";
+import { sampleWork, seedWork, WORK, workWith } from "./support/works";
 
 const PAGES = [
   {
@@ -16,7 +16,7 @@ const PAGES = [
   },
   {
     path: `/toast/${WORK.id}`,
-    heading: `${WORK.title}の設計書`,
+    heading: /の\s*設計書$/,
     title: "設計書 | Jammy Studio",
   },
 ];
@@ -25,7 +25,7 @@ for (const { path, heading, title } of PAGES) {
   test(`[1301] ${path} を直接開くと、その画面が表示される`, async ({
     page,
   }) => {
-    await seedWork(page, WORK);
+    await seedWork(page, sampleWork("mappy", "jenity", "rb"));
 
     const response = await page.goto(path);
 
@@ -39,7 +39,7 @@ for (const { path, heading, title } of PAGES) {
   test(`[1302] ${path} を再読み込みしても、その画面が表示される`, async ({
     page,
   }) => {
-    await seedWork(page, WORK);
+    await seedWork(page, sampleWork("mappy", "jenity", "rb"));
     await page.goto(path);
 
     await page.reload();

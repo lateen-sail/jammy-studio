@@ -36,6 +36,13 @@ export class SampleError extends Error {
   }
 }
 
+/** 読み込みで起きたエラーを、画面に出せる SampleError にそろえる */
+export function toSampleError(caught: unknown) {
+  return caught instanceof SampleError
+    ? caught
+    : new SampleError("load", { cause: caught });
+}
+
 export type SampleLoaders = Record<SampleId, () => Promise<unknown>>;
 
 /** 前後の空白を除いた文が見本と一致すれば見本の ID を、そうでなければ common を返す */
