@@ -1,4 +1,12 @@
-/** 作品の一覧の枠。中身は #29 で作る */
+import { WorksCover } from "@/features/works/components/WorksCover";
+import { WorksList } from "@/features/works/components/WorksList";
+
+/** 作品の一覧 */
 export function WorksPage() {
-  return <h1>作品</h1>;
+  return (
+    <>
+      <WorksCover />
+      <WorksList />
+    </>
+  );
 }
