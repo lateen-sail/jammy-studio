@@ -1,9 +1,10 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import { JAMMIES } from "@/components/my/art/jammies";
 import { Spread } from "@/components/my/display/Spread";
 import { JammyTalk } from "@/features/studio/components/JammyTalk";
 import { SampleNotice } from "@/features/studio/components/SampleNotice";
+import { StaleNotice } from "@/features/studio/components/StaleNotice";
 import { StepNav } from "@/features/studio/components/StepNav";
 import type { JammyKey, Work } from "@/types/work";
 
@@ -23,7 +24,17 @@ const HEADINGS = {
 /** 作品の名前、ステップ、ジャミーと話す列、提案の列 */
 export function StudioLayout({ work, step, children }: StudioLayoutProps) {
   const headingId = useId();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const shownStepRef = useRef(step);
   const { emphasis, rest } = HEADINGS[step];
+
+  // 確定のボタンのように、押した所がなくなったときは、次のステップの頭へ移す
+  useEffect(() => {
+    const isChanged = shownStepRef.current !== step;
+    shownStepRef.current = step;
+    if (isChanged && document.activeElement === document.body)
+      bodyRef.current?.focus();
+  }, [step]);
 
   return (
     <>
@@ -36,7 +47,13 @@ export function StudioLayout({ work, step, children }: StudioLayoutProps) {
         </div>
         <StepNav work={work} current={step} />
       </div>
-      <div className="grid border-b-2 lg:min-h-128 lg:grid-cols-[24rem_1fr]">
+      <div
+        ref={bodyRef}
+        role="group"
+        aria-label={`${JAMMIES[step].name}のステップ`}
+        tabIndex={-1}
+        className="grid border-b-2 focus-visible:outline-none lg:min-h-128 lg:grid-cols-[24rem_1fr]"
+      >
         <JammyTalk
           jammy={step}
           message={work.proposals[step]?.message ?? JAMMIES[step].motto}
@@ -54,6 +71,9 @@ export function StudioLayout({ work, step, children }: StudioLayoutProps) {
             </h2>
             <SampleNotice />
           </div>
+          {work.proposals[step]?.status === "stale" ? (
+            <StaleNotice jammy={step} />
+          ) : null}
           {children}
         </section>
       </div>

@@ -35,9 +35,20 @@ const ITEMS: PageItem[] = [
   },
 ];
 
+function renderView(items: PageItem[]) {
+  return render(
+    <SitemapView
+      items={items}
+      onRename={vi.fn()}
+      onRemove={vi.fn()}
+      onUndo={vi.fn()}
+    />,
+  );
+}
+
 describe("SitemapView", () => {
   it("[2102] 各行に、名前、目的、親、種類、マッピーの理由が出る", () => {
-    render(<SitemapView items={ITEMS} />);
+    renderView(ITEMS);
 
     const rows = screen
       .getAllByRole("listitem")
@@ -50,7 +61,7 @@ describe("SitemapView", () => {
   });
 
   it("[2106] 図に、一覧でも確かめられるという説明がある", () => {
-    render(<SitemapView items={ITEMS} />);
+    renderView(ITEMS);
 
     const figure = screen.getByRole("figure");
     expect(
@@ -60,7 +71,7 @@ describe("SitemapView", () => {
   });
 
   it("画面が1つもなければ、図を出さない", () => {
-    render(<SitemapView items={[]} />);
+    renderView([]);
 
     expect(screen.queryByRole("figure")).not.toBeInTheDocument();
   });
