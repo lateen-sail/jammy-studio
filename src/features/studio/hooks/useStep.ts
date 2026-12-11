@@ -1,7 +1,7 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useCallback, useEffect } from "react";
 
-import { resolveStep } from "@/features/studio/utils/stepState";
+import { resolveStep } from "@/lib/stepState";
 import type { JammyKey, Work } from "@/types/work";
 
 const routeApi = getRouteApi("/studio/$workId");
