@@ -3,6 +3,9 @@
 @import "./variables.css";
 @import "./theme.css";
 
+/* 暗い配色は持たない。shadcn/ui の dark: が OS の設定で効かないようにする */
+@custom-variant dark (&:is(.dark *));
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -119,5 +122,42 @@
   &:hover,
   &:focus-visible {
     background-size: 100% 0.4em;
+  }
+}
+
+/* ボタンとチップ。ホバーかフォーカスで、ジャムの色を左から塗り広げる */
+@utility spread-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--jam);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &:focus-visible {
+    color: var(--foreground);
+
+    &::before {
+      scale: 1 1;
+    }
+  }
+
+  /* 指で押したあとに、塗りが残らないようにする */
+  @media (hover: hover) {
+    &:hover {
+      color: var(--foreground);
+
+      &::before {
+        scale: 1 1;
+      }
+    }
   }
 }
