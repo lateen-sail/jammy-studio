@@ -1,7 +1,7 @@
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
 
 import { Button } from "@/components/my/action/Button";
+import { useCopy } from "@/hooks/useCopy";
 
 type CopyButtonProps = {
   text: string;
@@ -9,36 +9,17 @@ type CopyButtonProps = {
   children: string;
 };
 
-const MESSAGES = {
-  copied: "コピーしました",
-  failed: "コピーできませんでした。ブラウザの設定を確かめてください",
-};
-
 /** 文をクリップボードにコピーするボタン。結果をボタンの下に出す */
 export function CopyButton({ text, children }: CopyButtonProps) {
-  const [result, setResult] = useState<{
-    text: string;
-    kind: keyof typeof MESSAGES;
-  }>();
-  // コピーしたあとに元の文が変わったら、結果を消す
-  const kind = result?.text === text ? result.kind : undefined;
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setResult({ text, kind: "copied" });
-    } catch {
-      setResult({ text, kind: "failed" });
-    }
-  }
+  const { copy, isCopied, message } = useCopy(text);
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <Button
         variant="line"
-        icon={kind === "copied" ? Check : Copy}
+        icon={isCopied ? Check : Copy}
         className="self-start sm:self-end"
-        onClick={() => void handleCopy()}
+        onClick={() => void copy()}
       >
         {children}
       </Button>
@@ -47,7 +28,7 @@ export function CopyButton({ text, children }: CopyButtonProps) {
         role="status"
         className="min-h-[1lh] text-body-sm font-bold sm:text-right"
       >
-        {kind ? MESSAGES[kind] : null}
+        {message}
       </p>
     </div>
   );
