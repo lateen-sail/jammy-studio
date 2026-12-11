@@ -1,3 +1,4 @@
+import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
 import type { Page } from "@playwright/test";
@@ -28,6 +29,12 @@ export async function loadPartsHtml() {
 
 /** ビルドした画面の main を部品に置き換え、配信する CSS で表示する */
 export async function showParts(page: Page, html: string) {
+  // 部品の HTML が指す画像はビルドに含まれないため、src のファイルを返す
+  await page.route(/\/src\/.+\.svg$/, (route) =>
+    route.fulfill({
+      path: path.join(ROOT, new URL(route.request().url()).pathname),
+    }),
+  );
   await page.goto("/works");
   const main = page.getByRole("main");
   await main.getByRole("heading").first().waitFor();
