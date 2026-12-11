@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Jammy } from "@/components/my/art/Jammy";
 import { Bubble } from "@/components/my/display/Bubble";
@@ -9,10 +9,18 @@ type ItemRowProps = ComponentProps<typeof ItemTitle> & {
   jammy: JammyKey;
   facts: { label: string; value: string }[];
   reason?: string;
+  /** 項目と理由の間に出すもの */
+  children?: ReactNode;
 };
 
 /** 提案の一覧の1行。理由をジャミーの吹き出しで添える */
-export function ItemRow({ jammy, facts, reason, ...titleProps }: ItemRowProps) {
+export function ItemRow({
+  jammy,
+  facts,
+  reason,
+  children,
+  ...titleProps
+}: ItemRowProps) {
   return (
     <li className="flex flex-col gap-4 border-b-2 py-6">
       <ItemTitle {...titleProps} />
@@ -24,6 +32,7 @@ export function ItemRow({ jammy, facts, reason, ...titleProps }: ItemRowProps) {
           </div>
         ))}
       </dl>
+      {children}
       {reason ? (
         <div className="flex items-start gap-3">
           <Jammy jammy={jammy} size={48} decorative className="shrink-0" />
