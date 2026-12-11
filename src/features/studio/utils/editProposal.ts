@@ -1,6 +1,7 @@
 import {
   JAMMY_KEYS,
   type JammyKey,
+  type Proposal,
   type ProposalItems,
   type Work,
 } from "@/types/work";
@@ -53,7 +54,9 @@ export function renameItem(
   if (!target || nameOf(jammy, target) === name) return work;
   return changeItems(work, jammy, (items) =>
     items.map((item) =>
-      item.id === id ? { ...item, [NAME_KEYS[jammy]]: name } : item,
+      item.id === id
+        ? { ...item, [NAME_KEYS[jammy]]: name, isRenamed: true }
+        : item,
     ),
   );
 }
@@ -93,6 +96,20 @@ export function addItem<K extends JammyKey>(
   item: Item<K>,
 ): Work {
   return changeItems(work, jammy, (items) => [...items, item]);
+}
+
+/** 読み込んだ提案に入れ替える */
+export function replaceProposal<K extends JammyKey>(
+  work: Work,
+  proposal: Proposal<K>,
+): Work {
+  return markStale(
+    {
+      ...work,
+      proposals: { ...work.proposals, [proposal.jammy]: proposal },
+    },
+    proposal.jammy,
+  );
 }
 
 /** ステップを確定し、次のジャミーを今のステップにする */

@@ -5,6 +5,7 @@ import {
   confirmStep,
   removeItem,
   renameItem,
+  replaceProposal,
 } from "@/features/studio/utils/editProposal";
 import type { EndpointItem, EntityItem, PageItem, Work } from "@/types/work";
 
@@ -81,7 +82,7 @@ describe("renameItem", () => {
 
     expect(work.proposals.mappy?.items).toEqual([
       home,
-      { ...books, name: "本を探す" },
+      { ...books, name: "本を探す", isRenamed: true },
     ]);
   });
 
@@ -93,10 +94,10 @@ describe("renameItem", () => {
     );
 
     expect(work.proposals.jenity?.items).toEqual([
-      { ...entity, label: "レビュー" },
+      { ...entity, label: "レビュー", isRenamed: true },
     ]);
     expect(work.proposals.rb?.items).toEqual([
-      { ...endpoint, purpose: "レビューを読む" },
+      { ...endpoint, purpose: "レビューを読む", isRenamed: true },
     ]);
   });
 
@@ -155,6 +156,20 @@ describe("confirmStep", () => {
       "confirmed",
       "confirmed",
     ]);
+  });
+});
+
+describe("replaceProposal", () => {
+  it("[2302] 提案を入れ替え、後ろのステップを stale にする", () => {
+    const work = replaceProposal(confirmed, {
+      jammy: "mappy",
+      items: [home],
+      message: "",
+      status: "proposed",
+    });
+
+    expect(work.proposals.mappy?.items).toEqual([home]);
+    expect(statuses(work)).toEqual(["proposed", "stale", "stale"]);
   });
 });
 

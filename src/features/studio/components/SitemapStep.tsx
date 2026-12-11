@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { LoadError } from "@/components/my/feedback/LoadError";
 import { Thinking } from "@/components/my/feedback/Thinking";
@@ -28,7 +28,13 @@ type Removed = {
 
 /** マッピーのステップ */
 export function SitemapStep({ work, update, onConfirm }: SitemapStepProps) {
-  const { proposal, error, retry } = useProposal(work, "mappy", update);
+  const { proposal, error, isLoading, retry, regenerate } = useProposal(
+    work,
+    "mappy",
+    update,
+  );
+  const regenerateRef = useRef<HTMLButtonElement>(null);
+  const [isRegenerated, setIsRegenerated] = useState(false);
   // 消した直後だけ、元に戻せる
   const [removed, setRemoved] = useState<Removed>();
 
@@ -40,7 +46,16 @@ export function SitemapStep({ work, update, onConfirm }: SitemapStepProps) {
 
   function edit(change: (work: Work) => Work) {
     setRemoved(undefined);
+    setIsRegenerated(false);
     update(change);
+  }
+
+  async function handleRegenerate() {
+    // 「もう一度」から呼ばれたときは、押したボタンがなくなる
+    regenerateRef.current?.focus();
+    setRemoved(undefined);
+    setIsRegenerated(false);
+    setIsRegenerated(await regenerate());
   }
 
   function handleRemove(id: string) {
@@ -52,26 +67,44 @@ export function SitemapStep({ work, update, onConfirm }: SitemapStepProps) {
 
   return (
     <>
-      <SitemapView
-        items={items}
-        removed={removed}
-        onRename={(id, name) => {
-          edit((current) => renameItem(current, "mappy", { id, name }));
-        }}
-        onRemove={handleRemove}
-        onUndo={() => {
-          if (removed)
-            edit((current) => ({ ...current, proposals: removed.proposals }));
-        }}
-      />
-      <AddItem
-        pages={items}
-        onAdd={(item) => {
-          edit((current) => addItem(current, "mappy", item));
-        }}
-      />
+      {/* 読み直しの結果で上書きされるため、終わるまで直せなくする */}
+      <fieldset
+        disabled={isLoading}
+        aria-label="画面の提案"
+        className="contents"
+      >
+        <SitemapView
+          items={items}
+          removed={removed}
+          onRename={(id, name) => {
+            edit((current) => renameItem(current, "mappy", { id, name }));
+          }}
+          onRemove={handleRemove}
+          onUndo={() => {
+            if (removed)
+              edit((current) => ({ ...current, proposals: removed.proposals }));
+          }}
+        />
+        <AddItem
+          pages={items}
+          onAdd={(item) => {
+            edit((current) => addItem(current, "mappy", item));
+          }}
+        />
+      </fieldset>
+      {error ? (
+        <LoadError
+          jammy="mappy"
+          error={error}
+          onRetry={() => void handleRegenerate()}
+        />
+      ) : null}
       <ConfirmBar
         jammy="mappy"
+        regenerateRef={regenerateRef}
+        isRegenerating={isLoading}
+        isRegenerated={isRegenerated}
+        onRegenerate={() => void handleRegenerate()}
         isEmpty={items.length === 0}
         onConfirm={onConfirm}
       />
