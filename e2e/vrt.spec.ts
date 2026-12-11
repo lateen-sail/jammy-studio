@@ -34,6 +34,9 @@ for (const { step, diagram } of STEPS) {
     await seedWork(page, sampleWork("mappy", "jenity"));
     await page.goto(`/studio/${WORK.id}?step=${step}`);
     await expect(page.getByRole("button", { name: "作り直す" })).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: /に「なぜ？」を聞く$/ }),
+    ).toBeVisible();
     if (diagram)
       await expect(page.getByRole("img", { name: diagram })).toBeVisible();
 
