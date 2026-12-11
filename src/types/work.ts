@@ -15,6 +15,8 @@ export type PageItem = {
   kind: "page" | "list" | "external";
   /** 利用者が足した項目では省く */
   reason?: string;
+  /** 利用者が名前を変えた。作り直しても残す */
+  isRenamed?: true;
 };
 
 export type EntityField = {
@@ -36,6 +38,7 @@ export type EntityItem = {
   /** 使う画面の PageItem.id */
   pageIds: string[];
   reason?: string;
+  isRenamed?: true;
 };
 
 export type EndpointItem = {
@@ -50,6 +53,7 @@ export type EndpointItem = {
   /** JSON の文字列 */
   responseExample: string;
   reason?: string;
+  isRenamed?: true;
 };
 
 export type ProposalItems = {

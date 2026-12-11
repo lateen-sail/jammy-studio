@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useProposal } from "@/features/studio/hooks/useProposal";
 import { requestProposal, SampleError } from "@/lib/jammySamples";
-import type { Proposal, Work } from "@/types/work";
+import type { PageItem, Proposal, Work } from "@/types/work";
 
 vi.mock("@/lib/jammySamples", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -84,5 +84,63 @@ describe("useProposal", () => {
     await waitFor(() => {
       expect(result.current.proposal).toEqual(proposal);
     });
+  });
+
+  it("[2301][2302] 作り直すと、直した項目を渡して読み直す", async () => {
+    const added: PageItem = {
+      id: "new",
+      name: "設定",
+      purpose: "切り替える",
+      kind: "page",
+    };
+    const { result } = renderProposal({
+      ...work,
+      proposals: {
+        mappy: {
+          ...proposal,
+          status: "stale",
+          items: [
+            { ...added, id: "sample", reason: "サンプルの項目だよ" },
+            added,
+          ],
+        },
+      },
+    });
+    requestMock.mockResolvedValue(proposal);
+
+    await act(async () => {
+      expect(await result.current.regenerate()).toBe(true);
+    });
+
+    expect(requestMock.mock.calls[0]?.[0].keep).toEqual([added]);
+    expect(result.current.proposal).toEqual(proposal);
+  });
+
+  it("[2303][2304] 作り直しの間も、失敗したあとも、前の提案を返す", async () => {
+    const { result } = renderProposal({
+      ...work,
+      proposals: { mappy: proposal },
+    });
+    let fail: (error: Error) => void = () => {};
+    requestMock.mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+
+    act(() => {
+      void result.current.regenerate();
+    });
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.proposal).toEqual(proposal);
+
+    act(() => {
+      fail(new SampleError("load"));
+    });
+    await waitFor(() => {
+      expect(result.current.error?.kind).toBe("load");
+    });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.proposal).toEqual(proposal);
   });
 });

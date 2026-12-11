@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { replaceProposal } from "@/features/studio/utils/editProposal";
+import { keptItems } from "@/features/studio/utils/keptItems";
 import { requestProposal, SampleError } from "@/lib/jammySamples";
 import type { SampleId } from "@/types/sample";
 import type { JammyKey, Proposal, ProposalItems, Work } from "@/types/work";
@@ -57,19 +59,20 @@ export function useProposal<K extends JammyKey>(
   jammy: K,
   update: UpdateWork,
 ) {
-  const { request, error } = useProposalRequest();
+  const { request, status, error } = useProposalRequest();
   const { sampleId } = work;
   const proposal: Work["proposals"][K] = work.proposals[jammy];
   const isMissing = proposal === undefined;
 
-  const load = useCallback(async () => {
-    const loaded = await request({ sampleId, jammy });
-    if (!loaded) return;
-    update((current) => ({
-      ...current,
-      proposals: { ...current.proposals, [jammy]: loaded },
-    }));
-  }, [jammy, request, sampleId, update]);
+  const load = useCallback(
+    async (keep?: ProposalItems[K]) => {
+      const loaded = await request({ sampleId, jammy, keep });
+      if (!loaded) return false;
+      update((current) => replaceProposal(current, loaded));
+      return true;
+    },
+    [jammy, request, sampleId, update],
+  );
 
   useEffect(() => {
     if (isMissing) void load();
@@ -77,5 +80,17 @@ export function useProposal<K extends JammyKey>(
 
   const retry = useCallback(() => void load(), [load]);
 
-  return { proposal, error, retry };
+  /** 直した項目を残して読み直す。読み直せたら true を返す */
+  const regenerate = useCallback(
+    () => load(proposal && keptItems(proposal)),
+    [load, proposal],
+  );
+
+  return {
+    proposal,
+    error,
+    isLoading: status === "thinking",
+    retry,
+    regenerate,
+  };
 }
