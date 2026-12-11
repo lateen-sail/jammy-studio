@@ -12,8 +12,8 @@ type Rename = { id: string; name: string };
 /** 一覧で名前として見せる値 */
 const NAME_KEYS = { mappy: "name", jenity: "label", rb: "purpose" } as const;
 
-function nameOf(jammy: JammyKey, item: Item<JammyKey>): unknown {
-  return (item as Record<string, unknown>)[NAME_KEYS[jammy]];
+export function itemName(jammy: JammyKey, item: Item<JammyKey>): string {
+  return (item as unknown as Record<string, string>)[NAME_KEYS[jammy]] ?? "";
 }
 
 /** 後ろのステップの提案を、前のステップが直されたあとの状態にする */
@@ -51,7 +51,7 @@ export function renameItem(
   { id, name }: Rename,
 ): Work {
   const target = work.proposals[jammy]?.items.find((item) => item.id === id);
-  if (!target || nameOf(jammy, target) === name) return work;
+  if (!target || itemName(jammy, target) === name) return work;
   return changeItems(work, jammy, (items) =>
     items.map((item) =>
       item.id === id
