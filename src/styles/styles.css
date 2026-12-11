@@ -142,6 +142,21 @@
   }
 }
 
+@keyframes sway {
+  25% {
+    rotate: -4deg;
+  }
+
+  75% {
+    rotate: 4deg;
+  }
+}
+
+/* 考えているジャミーを、左右に揺らし続ける */
+@utility sway {
+  animation: sway 1s ease-in-out infinite;
+}
+
 /* 文字のリンク。ホバーかフォーカスで、ジャムの色の太い下線を左から塗る */
 @utility spread-link {
   background-image: linear-gradient(var(--jam), var(--jam));

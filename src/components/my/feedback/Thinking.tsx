@@ -1,0 +1,23 @@
+import { Jammy } from "@/components/my/art/Jammy";
+import { Bubble } from "@/components/my/display/Bubble";
+import type { JammyKey } from "@/types/work";
+
+type ThinkingProps = { jammy: JammyKey };
+
+const MESSAGES: Record<JammyKey, string> = {
+  mappy: "画面を並べているよ",
+  jenity: "データを分けているの",
+  rb: "APIの形を決めているんだ",
+};
+
+/** ジャミーが考えている表示 */
+export function Thinking({ jammy }: ThinkingProps) {
+  return (
+    <div role="status" className="flex min-w-0 items-center gap-5">
+      <Jammy jammy={jammy} size={160} className="shrink-0 sway" />
+      <Bubble tail="left" className="min-w-0 wrap-anywhere">
+        {MESSAGES[jammy]}
+      </Bubble>
+    </div>
+  );
+}

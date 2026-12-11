@@ -10,6 +10,9 @@ import { JamShape } from "@/components/my/art/JamShape";
 import { Bubble } from "@/components/my/display/Bubble";
 import { JamTag } from "@/components/my/display/JamTag";
 import { Spread } from "@/components/my/display/Spread";
+import { LoadError } from "@/components/my/feedback/LoadError";
+import { Thinking } from "@/components/my/feedback/Thinking";
+import { SampleError } from "@/lib/jammySamples";
 import { JAMMY_KEYS } from "@/types/work";
 
 const TAILS = ["bottom", "right", "left"] as const;
@@ -66,7 +69,7 @@ export function renderParts() {
         </h2>
       ))}
       {JAMMY_KEYS.map((jammy) => (
-        <Jammy key={jammy} jammy={jammy} size={271} />
+        <Jammy key={jammy} jammy={jammy} size={271} data-art={jammy} />
       ))}
       <Jammy jammy="rb" size={160} tilt={-6} decorative data-art="tilted" />
       {ILLUSTRATIONS.map((item) => (
@@ -82,6 +85,14 @@ export function renderParts() {
           data-art={`${shape}-${ink}`}
         />
       ))}
+      {JAMMY_KEYS.map((jammy) => (
+        <Thinking key={jammy} jammy={jammy} />
+      ))}
+      <LoadError
+        jammy="jenity"
+        error={new SampleError("load")}
+        onRetry={() => undefined}
+      />
     </div>,
   );
 }
