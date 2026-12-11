@@ -121,14 +121,7 @@ for (const pressable of PRESSABLES) {
 
     expect((await fill(target)).duration).toBeLessThanOrEqual(0.001);
     await focusByKeyboard(page, target);
-    // 0.4秒の動きなら、2フレームでは塗り終わらない
-    await page.evaluate(
-      () =>
-        new Promise((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
-        }),
-    );
-    expect((await fill(target)).scale).toBe("1");
+    await expect.poll(async () => (await fill(target)).scale).toBe("1");
   });
 }
 
@@ -283,5 +276,105 @@ for (const { color, band: bandColor } of SPREADS) {
       scale: "none",
       isShown: true,
     });
+  });
+}
+
+/** 絵を読み込み、指定した割合の位置の色を返す */
+function pixel(image: Locator, x: number, y: number) {
+  return image.evaluate(
+    async (element: HTMLImageElement, at) => {
+      await element.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = element.naturalWidth;
+      canvas.height = element.naturalHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("canvas が使えない");
+      context.drawImage(element, 0, 0);
+      const [r, g, b] = context.getImageData(
+        Math.floor(canvas.width * at.x),
+        Math.floor(canvas.height * at.y),
+        1,
+        1,
+      ).data;
+      return `rgb(${String(r)}, ${String(g)}, ${String(b)})`;
+    },
+    { x, y },
+  );
+}
+
+for (const { name, jam, lid } of [
+  { name: "マッピー", jam: "rgb(243, 182, 13)", lid: "rgb(157, 215, 10)" },
+  { name: "ジェニティ", jam: "rgb(210, 33, 33)", lid: "rgb(251, 200, 47)" },
+  { name: "アールビー", jam: "rgb(138, 87, 234)", lid: "rgb(237, 71, 71)" },
+]) {
+  test(`[1701] ${name}が、Figma の形と色の瓶で描かれる`, async ({ page }) => {
+    const image = page.getByRole("img", { name });
+
+    expect(await pixel(image, 0.5, 0.72)).toBe(jam);
+    expect(await pixel(image, 0.5, 0.07)).toBe(lid);
+    const box = await image.boundingBox();
+    expect(box?.height).toBeCloseTo(271, 0);
+    expect((box?.height ?? 0) / (box?.width ?? 1)).toBeCloseTo(542 / 365, 1);
+  });
+}
+
+test("[1701] tilt を渡すと、瓶が傾く", async ({ page }) => {
+  await expect(page.locator('[data-art="tilted"]')).toHaveCSS(
+    "rotate",
+    "-6deg",
+  );
+});
+
+for (const { item, ratio } of [
+  { item: "butter-knife", ratio: 104 / 300 },
+  { item: "app-window", ratio: 304 / 420 },
+  { item: "leaf", ratio: 80 / 120 },
+  { item: "strawberry", ratio: 1 },
+  { item: "blossom", ratio: 1 },
+  { item: "blueberry", ratio: 1 },
+  { item: "toast", ratio: 1 },
+  { item: "butter", ratio: 80 / 120 },
+  { item: "orange-slice", ratio: 1 },
+  { item: "orange", ratio: 1 },
+]) {
+  test(`[1702] ${item} のイラストが、指定の大きさで描かれる`, async ({
+    page,
+  }) => {
+    const image = page.locator(`img[data-art="${item}"]`);
+
+    await image.evaluate((element: HTMLImageElement) => element.decode());
+    const box = await image.boundingBox();
+    expect(box?.width).toBe(100);
+    expect(box?.height).toBeCloseTo(100 * ratio, 0);
+  });
+}
+
+test("[1702] rotate を渡すと、イラストが回る", async ({ page }) => {
+  await expect(page.locator('[data-art="rotated"]')).toHaveCSS(
+    "rotate",
+    "30deg",
+  );
+});
+
+for (const { art, mask, ink } of [
+  { art: "splat-yellow", mask: "0 0 200 200", ink: "rgb(235, 170, 0)" },
+  { art: "splat-orange", mask: "0 0 200 200", ink: "rgb(229, 100, 26)" },
+  { art: "orange-green", mask: "0 0 100 100", ink: "rgb(0, 148, 93)" },
+  { art: "strawberry-blue", mask: "0 0 100 120", ink: "rgb(29, 72, 201)" },
+  { art: "blueberry-pink", mask: "0 0 120 110", ink: "rgb(238, 79, 152)" },
+]) {
+  test(`[1702] 網点の ${art} が、指定の形、大きさ、色で描かれる`, async ({
+    page,
+  }) => {
+    const shape = page.locator(`[data-art="${art}"]`);
+
+    await expect(shape).toHaveCSS("width", "256px");
+    await expect(shape).toHaveCSS("height", "256px");
+    const style = await shape.evaluate((element) => {
+      const { maskImage, backgroundImage } = getComputedStyle(element);
+      return { maskImage, backgroundImage };
+    });
+    expect(style.maskImage).toContain(mask);
+    expect(style.backgroundImage).toContain(ink);
   });
 }
