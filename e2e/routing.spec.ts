@@ -1,5 +1,5 @@
 import { expect, test } from "./support/test";
-import { seedWork, WORK } from "./support/works";
+import { seedWork, WORK, workWith } from "./support/works";
 
 const PAGES = [
   {
@@ -53,16 +53,16 @@ for (const { path, heading, title } of PAGES) {
 test("[1301] スタジオは step のクエリのステップを開き、ないときは作品の今のステップを開く", async ({
   page,
 }) => {
-  await seedWork(page, WORK);
+  await seedWork(page, workWith("mappy"));
 
   await page.goto(`/studio/${WORK.id}`);
-  await expect(page.getByText("マッピーのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "マッピー" })).toBeVisible();
 
   await page.goto(`/studio/${WORK.id}?step=jenity`);
-  await expect(page.getByText("ジェニティのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ジェニティ" })).toBeVisible();
 
   await page.goto(`/studio/${WORK.id}?step=unknown`);
-  await expect(page.getByText("マッピーのステップ")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ジェニティ" })).toBeVisible();
 });
 
 test("[1303] 知らないURLでは、見つからないことを伝え、ホームへ戻れる", async ({
