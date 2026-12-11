@@ -1,4 +1,6 @@
-import type { PageItem } from "@/types/work";
+import { entityRelations } from "@/features/studio/utils/entityRelations";
+import { fieldKeys } from "@/features/studio/utils/fieldKeys";
+import type { EntityItem, PageItem } from "@/types/work";
 
 /** 半角の記号から、同じ形の全角の記号までの文字コードの差 */
 const FULL_WIDTH_OFFSET = 0xfee0;
@@ -35,4 +37,23 @@ export function sitemapToMermaid(items: PageItem[]): string {
           ...roots.flatMap((root) => toLines(root, 2)),
         ];
   return ["mindmap", ...lines].join("\n");
+}
+
+/** テーブルの項目と関係を、Mermaid の erDiagram のコードにする */
+export function entitiesToMermaid(items: EntityItem[]): string {
+  // 名前を引用符で囲み、Mermaid の予約語と同じ名前でも読めるようにする
+  const tables = items.flatMap(({ name, label, fields }) => [
+    `  "${name}"["${escapeLabel(label)}"] {`,
+    ...fields.map((field) =>
+      ["   ", field.type, field.name, fieldKeys(field).join(", ")]
+        .join(" ")
+        .trimEnd(),
+    ),
+    "  }",
+  ]);
+  const relations = entityRelations(items).map(({ one, many, field }) => {
+    const link = field.required ? "||--o{" : "|o--o{";
+    return `  "${one.name}" ${link} "${many.name}" : "${field.name}"`;
+  });
+  return ["erDiagram", ...tables, ...relations].join("\n");
 }
