@@ -6,7 +6,8 @@ type MermaidDiagramProps = {
   label: string;
 };
 
-type Result = { code: string; svg?: string };
+/** svg がないときは、描けなかった */
+type Result = { svg?: string };
 
 const FONT_FAMILY = '"Noto Sans JP", sans-serif';
 
@@ -75,16 +76,19 @@ function Diagram({ label, isLoading, svg }: DiagramProps) {
 export function MermaidDiagram({ code, label }: MermaidDiagramProps) {
   const id = `mermaid-${useId().replace(/\W/g, "")}`;
   const measureRef = useRef<HTMLDivElement>(null);
+  const renderCountRef = useRef(0);
   const [result, setResult] = useState<Result>();
 
   useEffect(() => {
     const container = measureRef.current;
     if (!container) return;
     let isStale = false;
-    void renderDiagram(id, code, container)
+    // Mermaid は同じ id の図を消すため、表示中の図と違う id で描く
+    renderCountRef.current += 1;
+    void renderDiagram(`${id}-${renderCountRef.current}`, code, container)
       .catch(() => undefined)
       .then((svg) => {
-        if (!isStale) setResult({ code, svg });
+        if (!isStale) setResult({ svg });
       });
     return () => {
       isStale = true;
@@ -100,7 +104,7 @@ export function MermaidDiagram({ code, label }: MermaidDiagramProps) {
       />
       <Diagram
         label={label}
-        isLoading={result?.code !== code}
+        isLoading={result === undefined}
         svg={result?.svg}
       />
     </div>

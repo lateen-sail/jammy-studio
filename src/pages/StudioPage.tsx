@@ -4,6 +4,7 @@ import { WorkNotFound } from "@/components/my/WorkNotFound";
 import { SitemapStep } from "@/features/studio/components/SitemapStep";
 import { StudioLayout } from "@/features/studio/components/StudioLayout";
 import { useStep } from "@/features/studio/hooks/useStep";
+import { confirmStep } from "@/features/studio/utils/editProposal";
 import { useWork } from "@/hooks/useWork";
 import type { Work } from "@/types/work";
 
@@ -15,11 +16,20 @@ type StudioProps = {
 };
 
 function Studio({ work, update }: StudioProps) {
-  const { step } = useStep(work, update);
+  const { step, go } = useStep(work, update);
 
   return (
     <StudioLayout work={work} step={step}>
-      {step === "mappy" ? <SitemapStep work={work} update={update} /> : null}
+      {step === "mappy" ? (
+        <SitemapStep
+          work={work}
+          update={update}
+          onConfirm={() => {
+            update((current) => confirmStep(current, "mappy"));
+            go("jenity");
+          }}
+        />
+      ) : null}
     </StudioLayout>
   );
 }
