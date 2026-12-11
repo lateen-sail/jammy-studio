@@ -1,16 +1,14 @@
-import { useRef } from "react";
-
 import { MermaidDiagram } from "@/components/my/display/MermaidDiagram";
+import { ItemList } from "@/features/studio/components/ItemList";
 import { ItemRow } from "@/features/studio/components/ItemRow";
-import { RemovedRow } from "@/features/studio/components/RemovedRow";
+import type { RemovedItem } from "@/features/studio/components/ProposalStep";
 import { PAGE_KIND_LABELS } from "@/features/studio/utils/pageKinds";
 import { sitemapToMermaid } from "@/features/studio/utils/toMermaid";
 import type { PageItem } from "@/types/work";
 
 type SitemapViewProps = {
   items: PageItem[];
-  /** 直前に消した画面と、あった場所 */
-  removed?: { index: number; name: string };
+  removed?: RemovedItem;
   onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
   onUndo: () => void;
@@ -24,7 +22,6 @@ export function SitemapView({
   onRemove,
   onUndo,
 }: SitemapViewProps) {
-  const listRef = useRef<HTMLUListElement>(null);
   const names = new Map(items.map(({ id, name }) => [id, name]));
 
   const rows = items.map(({ id, name, purpose, parentId, kind, reason }) => (
@@ -49,21 +46,6 @@ export function SitemapView({
       }}
     />
   ));
-  if (removed)
-    rows.splice(
-      removed.index,
-      0,
-      <RemovedRow
-        key={`removed-${removed.index}-${removed.name}`}
-        title={removed.name}
-        onUndo={() => {
-          // ボタンがなくなるため、フォーカスを一覧に移す
-          listRef.current?.focus({ preventScroll: true });
-          onUndo();
-        }}
-      />,
-    );
-
   return (
     <>
       {items.length > 0 ? (
@@ -77,14 +59,12 @@ export function SitemapView({
           </figcaption>
         </figure>
       ) : null}
-      <ul
-        ref={listRef}
-        tabIndex={-1}
-        aria-label="画面の一覧"
-        className="border-t-2 focus-visible:outline-none"
-      >
-        {rows}
-      </ul>
+      <ItemList
+        label="画面の一覧"
+        rows={rows}
+        removed={removed}
+        onUndo={onUndo}
+      />
     </>
   );
 }

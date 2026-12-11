@@ -1,12 +1,13 @@
 import { getRouteApi } from "@tanstack/react-router";
 
 import { WorkNotFound } from "@/components/my/WorkNotFound";
+import { EntityStep } from "@/features/studio/components/EntityStep";
 import { SitemapStep } from "@/features/studio/components/SitemapStep";
 import { StudioLayout } from "@/features/studio/components/StudioLayout";
 import { useStep } from "@/features/studio/hooks/useStep";
 import { confirmStep } from "@/features/studio/utils/editProposal";
 import { useWork } from "@/hooks/useWork";
-import type { Work } from "@/types/work";
+import type { JammyKey, Work } from "@/types/work";
 
 const routeApi = getRouteApi("/studio/$workId");
 
@@ -18,6 +19,11 @@ type StudioProps = {
 function Studio({ work, update }: StudioProps) {
   const { step, go } = useStep(work, update);
 
+  function confirmAndGo(jammy: JammyKey, next: JammyKey) {
+    update((current) => confirmStep(current, jammy));
+    go(next);
+  }
+
   return (
     <StudioLayout work={work} step={step}>
       {step === "mappy" ? (
@@ -25,8 +31,16 @@ function Studio({ work, update }: StudioProps) {
           work={work}
           update={update}
           onConfirm={() => {
-            update((current) => confirmStep(current, "mappy"));
-            go("jenity");
+            confirmAndGo("mappy", "jenity");
+          }}
+        />
+      ) : null}
+      {step === "jenity" ? (
+        <EntityStep
+          work={work}
+          update={update}
+          onConfirm={() => {
+            confirmAndGo("jenity", "rb");
           }}
         />
       ) : null}
