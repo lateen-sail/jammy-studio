@@ -3,7 +3,7 @@ import { expect, test } from "./support/test";
 type VrtPage = { taskId: string; name: string; path: string };
 
 // 画面を完成させる Issue で足す。作っている途中の画面は足さない
-const PAGES: VrtPage[] = [];
+const PAGES: VrtPage[] = [{ taskId: "1906", name: "home", path: "/" }];
 
 test.skip(
   !process.env.CI,
