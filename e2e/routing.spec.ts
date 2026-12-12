@@ -8,7 +8,11 @@ const PAGES = [
     title: "ホーム | Jammy Studio",
   },
   { path: "/works", heading: "作品", title: "作品 | Jammy Studio" },
-  { path: "/jammies", heading: "ジャミー", title: "ジャミー | Jammy Studio" },
+  {
+    path: "/jammies",
+    heading: /^ジャミー\s*たち$/,
+    title: "ジャミー | Jammy Studio",
+  },
   {
     path: `/studio/${WORK.id}`,
     heading: WORK.title,

@@ -4,7 +4,10 @@ import { sampleWork, seedWork, WORK } from "./support/works";
 type VrtPage = { taskId: string; name: string; path: string };
 
 // 画面を完成させる Issue で足す。作っている途中の画面は足さない
-const PAGES: VrtPage[] = [{ taskId: "1906", name: "home", path: "/" }];
+const PAGES: VrtPage[] = [
+  { taskId: "1906", name: "home", path: "/" },
+  { taskId: "3003", name: "jammies", path: "/jammies" },
+];
 
 test.skip(
   !process.env.CI,

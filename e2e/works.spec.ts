@@ -229,5 +229,11 @@ test("[2901] 作品の一覧と、消す前の確かめは WCAG 2.2 AA を満た
 
   await deleteButton(page, OLD.title).click();
   await expect(page.getByRole("button", { name: "やめる" })).toBeFocused();
+  // 開くときの動きの途中では、色の比べ方が変わるため、終わるのを待つ
+  await page
+    .getByRole("alertdialog")
+    .evaluate((dialog) =>
+      Promise.all(dialog.getAnimations().map(({ finished }) => finished)),
+    );
   await expectAccessible(page);
 });
