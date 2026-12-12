@@ -2,6 +2,7 @@ import { JAMMIES } from "@/components/my/art/jammies";
 import { pagePaths } from "@/features/toast/utils/pagePaths";
 import { pageNames } from "@/lib/factText";
 import { fieldKeys } from "@/lib/fieldKeys";
+import { formatDate } from "@/lib/formatDate";
 import { formatJson } from "@/lib/formatJson";
 import { entitiesToMermaid, sitemapToMermaid } from "@/lib/toMermaid";
 import type {
@@ -147,7 +148,7 @@ export function toJson(work: Work) {
   return `${JSON.stringify(work, null, 2)}\n`;
 }
 
-/** 書き出すファイルの名前。日付は利用者の時刻帯の日付にする */
+/** 書き出すファイルの名前 */
 export function exportFileName(
   title: string,
   extension: "md" | "json",
@@ -156,8 +157,5 @@ export function exportFileName(
   const safeTitle = title
     .replace(/[\\/:*?"<>|\s\p{Cc}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
-  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join("-");
-  return `jammy-studio-${safeTitle}-${day}.${extension}`;
+  return `jammy-studio-${safeTitle}-${formatDate(date)}.${extension}`;
 }

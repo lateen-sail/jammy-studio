@@ -5,11 +5,7 @@ import type { ReactNode } from "react";
 
 import { Jammy } from "@/components/my/art/Jammy";
 import { JamTag } from "@/components/my/display/JamTag";
-import {
-  getStepState,
-  isToastReady,
-  type StepState,
-} from "@/features/studio/utils/stepState";
+import { getStepState, isToastReady, type StepState } from "@/lib/stepState";
 import { JAMMY_KEYS, type JammyKey, type Work } from "@/types/work";
 
 type StepNavProps = { work: Work; current: JammyKey };

@@ -35,7 +35,8 @@ export async function showParts(page: Page, html: string) {
       path: path.join(ROOT, new URL(route.request().url()).pathname),
     }),
   );
-  await page.goto("/works");
+  // あとから中身が変わらない画面を使う
+  await page.goto("/no-such-page");
   const main = page.getByRole("main");
   await main.getByRole("heading").first().waitFor();
   await main.evaluate((element, partsHtml) => {

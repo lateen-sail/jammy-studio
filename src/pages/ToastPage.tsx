@@ -1,13 +1,13 @@
 import { getRouteApi, Navigate } from "@tanstack/react-router";
 
 import { WorkNotFound } from "@/components/my/WorkNotFound";
-import { isToastReady, resolveStep } from "@/features/studio/utils/stepState";
 import { ExportActions } from "@/features/toast/components/ExportActions";
 import { Takeaways } from "@/features/toast/components/Takeaways";
 import { ToastContents } from "@/features/toast/components/ToastContents";
 import { ToastCover } from "@/features/toast/components/ToastCover";
 import { useTakeaways } from "@/features/toast/hooks/useTakeaways";
 import { useWork } from "@/hooks/useWork";
+import { isToastReady, resolveStep } from "@/lib/stepState";
 import type { Work } from "@/types/work";
 
 const routeApi = getRouteApi("/toast/$workId");

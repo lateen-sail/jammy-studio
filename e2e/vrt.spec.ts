@@ -53,3 +53,33 @@ test("[2705] 設計書の見た目が基準の画像と同じ @vrt", async ({ pa
 
   await expect(page).toHaveScreenshot("toast.png", { fullPage: true });
 });
+
+test("[2906] 作品の一覧の見た目が基準の画像と同じ @vrt", async ({ page }) => {
+  await seedWork(page, {
+    ...sampleWork("mappy"),
+    current: "jenity",
+    updatedAt: "2026-11-14T12:00:00.000Z",
+  });
+  await seedWork(page, {
+    ...sampleWork("mappy", "jenity", "rb"),
+    id: "0b6e2f4a-6b1c-4c2e-9d0a-2f7f3c1a5e02",
+    idea: "作った料理のレシピを共有するアプリ",
+    title: "作った料理のレシピを共有するアプリ",
+    updatedAt: "2026-11-10T12:00:00.000Z",
+  });
+  await page.goto("/works");
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(2);
+
+  await expect(page).toHaveScreenshot("works.png", { fullPage: true });
+});
+
+test("[2906] 作品がないときの見た目が基準の画像と同じ @vrt", async ({
+  page,
+}) => {
+  await page.goto("/works");
+  await expect(
+    page.getByRole("link", { name: "アイデアを書く" }),
+  ).toBeVisible();
+
+  await expect(page).toHaveScreenshot("works-empty.png", { fullPage: true });
+});

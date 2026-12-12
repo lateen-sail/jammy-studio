@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  getStepState,
-  isToastReady,
-  resolveStep,
-} from "@/features/studio/utils/stepState";
+import { getStepState, isToastReady, resolveStep } from "@/lib/stepState";
 import type { Proposal, Work } from "@/types/work";
 
 type Statuses = Partial<Record<"mappy" | "jenity" | "rb", Proposal["status"]>>;
