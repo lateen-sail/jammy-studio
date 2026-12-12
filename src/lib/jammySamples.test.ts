@@ -2,14 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createSampleClient,
-  pickSample,
   requestProposal,
   requestQuestions,
   requestTakeaways,
-  SAMPLE_IDEAS,
   SampleError,
   type SampleLoaders,
 } from "@/lib/jammySamples";
+import { pickSample, SAMPLE_IDEAS } from "@/lib/sampleIdeas";
 import { type Sample, SAMPLE_IDS, sampleSchema } from "@/types/sample";
 import type { EntityItem, PageItem } from "@/types/work";
 

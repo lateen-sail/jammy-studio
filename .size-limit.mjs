@@ -2,24 +2,40 @@ import { readFileSync } from "node:fs";
 
 const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
 
-/** アプリのファイルを集める。mermaid のように、遅れて読み込むパッケージは数えない */
+/** そのファイルと、静的に読み込むファイルを集める。遅れて読み込むもの（mermaid、サンプル、ほかの画面）は数えない */
 function collect(key, files = new Set()) {
-  const { file, imports = [], dynamicImports = [] } = manifest[key];
+  const { file, imports = [] } = manifest[key];
   if (files.has(file)) return files;
   files.add(file);
-  const isApp = (dynamicKey) => !dynamicKey.includes("node_modules/");
-  for (const next of [...imports, ...dynamicImports.filter(isApp)])
-    collect(next, files);
+  for (const next of imports) collect(next, files);
   return files;
 }
 
+function jsOf(files) {
+  return [...files]
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => `dist/${file}`);
+}
+
+const initial = collect("index.html");
+
+/** 分けて読み込む画面。ホームとジャミーの紹介は、初回のファイルに入れている */
+const routes = Object.keys(manifest).filter((key) =>
+  key.startsWith("src/routes/"),
+);
+
+// 画面ごとに、最初に開いたときに読み込む JavaScript を測る
 export default [
   {
-    name: "アプリの JavaScript（遅れて読み込むパッケージを除く）",
-    path: [...collect("index.html")]
-      .filter((file) => file.endsWith(".js"))
-      .map((file) => `dist/${file}`),
+    name: "初回の JavaScript（ホーム、ジャミーの紹介）",
+    path: jsOf(initial),
     limit: "200 KB",
     gzip: true,
   },
+  ...routes.map((key) => ({
+    name: `初回の JavaScript（${key.replace(/^src\/routes\/|\.tsx.*$/g, "")}）`,
+    path: jsOf(collect(key, new Set(initial))),
+    limit: "200 KB",
+    gzip: true,
+  })),
 ];

@@ -7,13 +7,6 @@ import {
 } from "@/types/sample";
 import type { JammyKey, Proposal, ProposalItems, Takeaway } from "@/types/work";
 
-/** 見本の文。各サンプルの Sample.idea と同じ文にする */
-export const SAMPLE_IDEAS = {
-  reading: "読んだ本の感想を記録して、友だちにおすすめの本をすすめられるアプリ",
-  circle: "サークルの活動日を知らせて、メンバーが出欠を返せるアプリ",
-  recipe: "作った料理のレシピを共有して、気に入ったレシピを保存できるアプリ",
-} as const satisfies Record<Exclude<SampleId, "common">, string>;
-
 /** ジャミーが考える様子を見せる時間 */
 const THINKING_MS = 1000;
 
@@ -44,15 +37,6 @@ export function toSampleError(caught: unknown) {
 }
 
 export type SampleLoaders = Record<SampleId, () => Promise<unknown>>;
-
-/** 前後の空白を除いた文が見本と一致すれば見本の ID を、そうでなければ common を返す */
-export function pickSample(idea: string): SampleId {
-  const text = idea.trim();
-  const entry = Object.entries(SAMPLE_IDEAS).find(
-    ([, sample]) => sample === text,
-  );
-  return entry ? (entry[0] as SampleId) : "common";
-}
 
 /** サンプルの項目を、利用者が直した項目に置き換え、足した項目を後ろに残す */
 function mergeItems<T extends { id: string }>(

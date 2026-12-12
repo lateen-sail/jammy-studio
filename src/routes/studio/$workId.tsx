@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 
 import { pageTitle } from "@/lib/pageTitle";
 import { StudioPage } from "@/pages/StudioPage";
-import { JAMMY_KEYS } from "@/types/work";
+import { JAMMY_KEYS, type JammyKey } from "@/types/work";
 
-/** 知らないステップは、ないときと同じに作品の今のステップを開く */
-const studioSearchSchema = z.object({
-  step: z.enum(JAMMY_KEYS).optional().catch(undefined),
-});
+type StudioSearch = { step?: JammyKey };
+
+/** 知らないステップは、ないときと同じに作品の今のステップを開く。zod は初回のファイルに入れないため使わない */
+function validateStudioSearch(search: Record<string, unknown>): StudioSearch {
+  const step = JAMMY_KEYS.find((key) => key === search.step);
+  return step ? { step } : {};
+}
 
 export const Route = createFileRoute("/studio/$workId")({
-  validateSearch: studioSearchSchema,
+  validateSearch: validateStudioSearch,
   head: () => pageTitle("スタジオ"),
   component: StudioPage,
 });

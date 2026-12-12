@@ -1,0 +1,5 @@
+/* 書体の定義は大きいため、main.tsx で描画を止めずに読み込む */
+@import "@fontsource/anton";
+@import "@fontsource/mochiy-pop-one";
+@import "@fontsource/noto-sans-jp/400.css";
+@import "@fontsource/noto-sans-jp/700.css";

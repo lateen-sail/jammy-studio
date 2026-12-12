@@ -3,7 +3,7 @@ import { type SubmitEvent, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/my/action/Button";
 import { SampleChip } from "@/components/my/action/SampleChip";
-import { SAMPLE_IDEAS } from "@/lib/jammySamples";
+import { SAMPLE_IDEAS } from "@/lib/sampleIdeas";
 
 type IdeaFieldProps = {
   /** 1〜400文字のアイデアを、前後の空白を除いて渡す */
