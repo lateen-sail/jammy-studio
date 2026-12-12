@@ -4,7 +4,7 @@
       "startServerCommand": "pnpm start --port 3200",
       "startServerReadyPattern": "Local|Ready",
       "url": ["http://127.0.0.1:3200/", "http://127.0.0.1:3200/jammies"],
-      "numberOfRuns": 1
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {

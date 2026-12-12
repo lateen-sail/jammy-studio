@@ -17,6 +17,20 @@ test("[805] 3つの書体をアプリのオリジンから読み込み、外部�
   });
 
   await page.goto("/");
+  // 書体の定義は、最初の画面を描いてから読み込む
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (families) =>
+          families.every((family) =>
+            [...document.fonts].some(
+              (face) => face.family === `"${family}"` || face.family === family,
+            ),
+          ),
+        FAMILIES,
+      ),
+    )
+    .toBe(true);
   const loaded = await page.evaluate(
     (families) =>
       Promise.all(

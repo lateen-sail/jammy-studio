@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IdeaField } from "@/features/works/components/IdeaField";
-import { SAMPLE_IDEAS } from "@/lib/jammySamples";
+import { SAMPLE_IDEAS } from "@/lib/sampleIdeas";
 
 const onSubmit = vi.fn();
 
