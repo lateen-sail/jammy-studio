@@ -2,7 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { expect, test } from "./support/test";
 
-const pages = ["/", "/works", "/jammies", "/studio/missing", "/no-such-page"];
+// 作品を使う画面は、それぞれの機能の spec でも調べる
+const pages = [
+  "/",
+  "/works",
+  "/jammies",
+  "/studio/missing",
+  "/toast/missing",
+  "/no-such-page",
+];
 
 for (const path of pages) {
   test(`[403] ${path} は WCAG 2.2 AA を満たす @a11y`, async ({ page }) => {
