@@ -43,7 +43,8 @@ jobs:
           allow-dependencies-licenses: pkg:npm/isbot, pkg:npm/robust-predicates
 
   commitlint:
-    if: github.actor != 'dependabot[bot]'
+    # Dependabot のコミットにはタスクIDがない。人がコミットを足しても飛ばすため、プッシュした人ではなく PR のブランチと作成者で判断する
+    if: ${{ !(startsWith(github.head_ref, 'dependabot/') && github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
