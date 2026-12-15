@@ -1,15 +1,10 @@
-import type { Ref } from "react";
-
 import { Bubble } from "@/components/my/display/Bubble";
 import type { Turn } from "@/features/studio/hooks/useAnswer";
 
-type ConversationProps = {
-  turns: Turn[];
-  lastTurnRef: Ref<HTMLDivElement>;
-};
+type ConversationProps = { turns: Turn[] };
 
 /** 聞いた質問と、ジャミーの答え */
-export function Conversation({ turns, lastTurnRef }: ConversationProps) {
+export function Conversation({ turns }: ConversationProps) {
   const answers = new Map(
     turns
       .filter(({ role }) => role === "jammy")
@@ -20,22 +15,20 @@ export function Conversation({ turns, lastTurnRef }: ConversationProps) {
 
   return (
     <>
-      {asked.map(({ questionId, text }, index) => {
+      {asked.map(({ questionId, text }) => {
         const answer = answers.get(questionId);
         return (
           <div
             key={questionId}
-            ref={index === asked.length - 1 ? lastTurnRef : undefined}
             role="group"
             aria-label={text}
-            tabIndex={-1}
-            className="flex flex-col gap-4 focus-visible:outline-none"
+            className="flex flex-col gap-4"
           >
-            <Bubble tail="right" tone="learner" className="ml-10 self-end">
+            <Bubble tail="none" tone="learner" className="ml-10 self-end">
               {text}
             </Bubble>
             {answer ? (
-              <Bubble tail="left" className="self-start">
+              <Bubble tail="none" className="self-start">
                 {answer.text}
                 {/* 表示の途中で吹き出しの大きさが変わらないようにする */}
                 <span className="invisible">{answer.rest}</span>

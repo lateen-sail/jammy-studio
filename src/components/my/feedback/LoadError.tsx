@@ -12,10 +12,16 @@ type LoadErrorProps = {
   onRetry: () => void;
 };
 
+const APOLOGIES: Record<JammyKey, string> = {
+  mappy: "ごめんね、道に迷っちゃった！",
+  jenity: "ごめんね、うまくいかなかった！",
+  rb: "……すまない。",
+};
+
 const MESSAGES: Record<SampleError["kind"], string> = {
-  load: "ごめんね、サンプルを読み込めなかった。通信の状態を確かめて、もう一度試してね。",
+  load: "サンプルを読み込めませんでした。通信の状態を確かめて、もう一度お試しください。",
   invalid:
-    "ごめんね、サンプルの中身を読み取れなかった。もう一度試してもだめなら、ページを開き直してね。",
+    "サンプルの中身を読み取れませんでした。もう一度試しても直らないときは、ページを開き直してください。",
 };
 
 /** サンプルの読み込みの失敗を、ジャミーが謝って伝える表示 */
@@ -25,6 +31,7 @@ export function LoadError({ jammy, error, onRetry }: LoadErrorProps) {
       <div role="alert" className="flex max-w-full items-center gap-5">
         <Jammy jammy={jammy} size={160} className="shrink-0" />
         <Bubble tail="left" className="max-w-md min-w-0 wrap-anywhere">
+          {APOLOGIES[jammy]}
           {MESSAGES[error.kind]}
         </Bubble>
       </div>

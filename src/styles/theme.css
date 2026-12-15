@@ -40,12 +40,14 @@
   --shadow-lg: var(--ref-shadow-lg);
 
   --text-display: var(--text-display-size);
+  --text-display-home: var(--text-display-home-size);
   --text-heading-1: var(--text-heading-1-size);
   --text-heading-2: var(--text-heading-2-size);
 }
 
 @theme {
   --text-display--line-height: 1.35;
+  --text-display-home--line-height: 1.35;
   --text-heading-1--line-height: 1.2;
   --text-heading-2--line-height: 1.4;
   --text-heading-3: 1.25rem;
@@ -56,6 +58,4 @@
   --text-body-sm--line-height: 1.7;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.6;
-
-  --container-content: 80rem;
 }

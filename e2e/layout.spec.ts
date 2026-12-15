@@ -2,9 +2,16 @@ import type { Locator } from "@playwright/test";
 
 import { expect, test } from "./support/test";
 
-const PATHS = ["/", "/works", "/jammies", "/studio/missing", "/no-such-page"];
-const FOOTER_TEXT =
-  "ジャミーの提案は、あらかじめ用意したダミーのサンプルです。書いたアイデアは提案に反映されません。作品はこのブラウザにだけ保存し、外部には送りません。";
+const PATHS = [
+  "/",
+  "/works",
+  "/jammies",
+  "/privacy",
+  "/studio/missing",
+  "/no-such-page",
+];
+const NOTICE =
+  "提案はダミーのサンプルです。書いたアイデアは反映されません。作品はこのブラウザにだけ保存し、外部には送りません。";
 /** variables.css の --jam（--ref-color-pink-400） */
 const JAM = "rgb(255, 122, 182)";
 
@@ -27,30 +34,61 @@ async function box(locator: Locator) {
 }
 
 for (const path of PATHS) {
-  test(`[1401] ${path} の上にヘッダー、下にフッターが表示される`, async ({
+  test(`[1401] ${path} の上にヘッダー、右下の角にサンプルの案内が表示される`, async ({
     page,
   }) => {
     await page.goto(path);
 
     const header = page.getByRole("banner");
-    const footer = page.getByRole("contentinfo");
+    const info = page.getByRole("button", { name: "提案について" });
     await expect(header).toBeVisible();
-    await expect(footer).toBeVisible();
-    const [headerBox, mainBox, footerBox] = await Promise.all(
-      [header, page.getByRole("main"), footer].map(box),
+    await expect(info).toBeVisible();
+    const [headerBox, mainBox, infoBox] = await Promise.all(
+      [header, page.getByRole("main"), info].map(box),
     );
     expect(headerBox.top).toBe(0);
     expect(mainBox.top).toBeGreaterThanOrEqual(headerBox.bottom);
-    expect(footerBox.top).toBeGreaterThanOrEqual(mainBox.bottom);
+    expect(infoBox.bottom).toBe(page.viewportSize()?.height);
   });
 }
 
-test("[1402] フッターに、サンプルであることと保存の扱いが表示される", async ({
+for (const { width, inset } of [
+  { width: 390, inset: 24 },
+  { width: 1440, inset: 40 },
+  { width: 1920, inset: 40 },
+]) {
+  test(`[7212] 幅 ${width}px で、ヘッダーのロゴとメニューが画面の端から ${inset}px に並ぶ`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/works");
+
+    const header = page.getByRole("banner");
+    const logo = await header
+      .getByRole("link", { name: "Jammy Studio" })
+      .boundingBox();
+    const last = await header.getByRole("link", { name: "作品" }).boundingBox();
+    expect(logo?.x).toBe(inset);
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeCloseTo(width - inset, 0);
+  });
+}
+
+test("[1402] アイコンを押すと、サンプルであることと保存の扱いが表示され、Esc で閉じる", async ({
   page,
 }) => {
   await page.goto("/");
+  const notice = page.getByText(NOTICE);
+  await expect(notice).toBeHidden();
 
-  await expect(page.getByRole("contentinfo")).toHaveText(FOOTER_TEXT);
+  await page.getByRole("button", { name: "提案について" }).click();
+  await expect(notice).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(notice).toBeHidden();
+
+  await page.getByRole("button", { name: "提案について" }).click();
+  await page.getByRole("link", { name: "情報の扱いを見る" }).click();
+  await expect(page).toHaveURL("/privacy");
+  await expect(notice).toBeHidden();
 });
 
 test("[1403] リンクにホバーかフォーカスすると、ジャムの色の下線が左から塗られる", async ({

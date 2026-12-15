@@ -40,11 +40,10 @@ test("[2501] 考え中のあと、APIが一覧で表示される", async ({ page
   await page.goto(`${STUDIO}?step=rb`);
 
   await expect(
-    page.getByRole("status").filter({ hasText: "APIの形を決めているんだ" }),
+    page.getByRole("status").filter({ hasText: "APIの形を決めている" }),
   ).toBeVisible();
 
   await expect(headings(page)).toHaveText(NAMES);
-  await expect(page.getByText("APIを8つに決めたよ")).toBeVisible();
 });
 
 test("[2502] 各行に、メソッド、パス、使う画面、例、理由が出る", async ({
@@ -60,7 +59,7 @@ test("[2502] 各行に、メソッド、パス、使う画面、例、理由が�
   await expect(
     row.getByRole("figure", { name: "レスポンスの例" }),
   ).toContainText('"id": "r2"');
-  await expect(row).toContainText("なぜ？");
+  await expect(row).toContainText("「感想を書く」ボタンが、このAPIになる。");
 
   // GET にはリクエストの例がない
   await expect(

@@ -1,10 +1,9 @@
 import { cn } from "cn";
-import { type Ref, useRef } from "react";
+import { useRef } from "react";
 
 import { JAMMIES } from "@/components/my/art/jammies";
 import { Jammy } from "@/components/my/art/Jammy";
 import { JamShape } from "@/components/my/art/JamShape";
-import { Bubble } from "@/components/my/display/Bubble";
 import { JamTag } from "@/components/my/display/JamTag";
 import { LoadError } from "@/components/my/feedback/LoadError";
 import { Conversation } from "@/features/studio/components/Conversation";
@@ -14,11 +13,7 @@ import type { JammyKey } from "@/types/work";
 
 type JammyTalkProps = {
   jammy: JammyKey;
-  /** ジャミーのせりふ */
-  message: string;
   answer: ReturnType<typeof useAnswer>;
-  /** 最後に聞いた質問と答え */
-  lastTurnRef: Ref<HTMLDivElement>;
 };
 
 const BLOCKS = {
@@ -28,12 +23,7 @@ const BLOCKS = {
 } as const;
 
 /** 担当のジャミーと話す列 */
-export function JammyTalk({
-  jammy,
-  message,
-  answer,
-  lastTurnRef,
-}: JammyTalkProps) {
+export function JammyTalk({ jammy, answer }: JammyTalkProps) {
   const { name, jam } = JAMMIES[jammy];
   const { className, shape, ink } = BLOCKS[jammy];
 
@@ -70,8 +60,7 @@ export function JammyTalk({
             <JamTag>{jam}</JamTag>
           </div>
         </div>
-        <Bubble tail="left">{message}</Bubble>
-        <Conversation key={jammy} turns={turns} lastTurnRef={lastTurnRef} />
+        <Conversation key={jammy} turns={turns} />
         {error ? (
           <LoadError
             jammy={jammy}

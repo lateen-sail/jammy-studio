@@ -1,13 +1,16 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { IconButton } from "@/components/my/action/IconButton";
-import { RenameForm } from "@/features/studio/components/RenameForm";
+import {
+  type NameField,
+  RenameForm,
+} from "@/features/studio/components/RenameForm";
 
 type ItemTitleProps = {
   title: string;
-  subtitle?: string;
-  actions?: ReactNode;
+  /** 名前の入力欄の見出しと、入力できない理由を返す関数 */
+  nameField?: NameField;
   onRename?: (name: string) => void;
   onRemove?: () => void;
 };
@@ -15,8 +18,7 @@ type ItemTitleProps = {
 /** 提案の1行の名前と、名前を変える、消すボタン */
 export function ItemTitle({
   title,
-  subtitle,
-  actions,
+  nameField,
   onRename,
   onRemove,
 }: ItemTitleProps) {
@@ -34,6 +36,7 @@ export function ItemTitle({
     return (
       <RenameForm
         name={title}
+        field={nameField}
         onRename={(name) => {
           onRename?.(name);
           setIsRenaming(false);
@@ -46,12 +49,10 @@ export function ItemTitle({
 
   return (
     <div className="flex items-start justify-between gap-4">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-        <h3 className="font-display text-heading-3 wrap-anywhere">{title}</h3>
-        {subtitle ? <p className="text-body-sm">{subtitle}</p> : null}
-      </div>
+      <h3 className="min-w-0 font-display text-heading-3 wrap-anywhere">
+        {title}
+      </h3>
       <div className="flex shrink-0 gap-2">
-        {actions}
         {onRename ? (
           <IconButton
             ref={renameRef}

@@ -2,7 +2,8 @@ import { cn } from "cn";
 import type { ComponentProps } from "react";
 
 type BubbleProps = ComponentProps<"p"> & {
-  tail: "bottom" | "right" | "left";
+  /** none は、話し手のわかる会話に使う */
+  tail: "bottom" | "bottom-center" | "right" | "left" | "none";
   tone?: "default" | "learner";
 };
 
@@ -15,6 +16,12 @@ const TONE_CLASSES = {
 const TAILS = {
   bottom: {
     className: "top-full right-[45px]",
+    width: 18,
+    height: 11,
+    path: "M-.75 -4L9 9L18.75 -4",
+  },
+  "bottom-center": {
+    className: "top-full left-1/2 -translate-x-1/2",
     width: 18,
     height: 11,
     path: "M-.75 -4L9 9L18.75 -4",
@@ -41,7 +48,7 @@ export function Bubble({
   children,
   ...props
 }: BubbleProps) {
-  const { className: tailClassName, width, height, path } = TAILS[tail];
+  const shape = tail === "none" ? undefined : TAILS[tail];
 
   return (
     <p
@@ -53,19 +60,21 @@ export function Bubble({
       {...props}
     >
       {children}
-      <svg
-        className={cn(
-          "absolute overflow-hidden stroke-border stroke-2",
-          TONE_CLASSES[tone].tail,
-          tailClassName,
-        )}
-        width={width}
-        height={height}
-        viewBox={`0 0 ${String(width)} ${String(height)}`}
-        aria-hidden
-      >
-        <path d={path} />
-      </svg>
+      {shape ? (
+        <svg
+          className={cn(
+            "absolute overflow-hidden stroke-border stroke-2",
+            TONE_CLASSES[tone].tail,
+            shape.className,
+          )}
+          width={shape.width}
+          height={shape.height}
+          viewBox={`0 0 ${String(shape.width)} ${String(shape.height)}`}
+          aria-hidden
+        >
+          <path d={shape.path} />
+        </svg>
+      ) : null}
     </p>
   );
 }

@@ -5,7 +5,7 @@ import { SpreadLink } from "@/components/my/action/SpreadLink";
 export function Header() {
   return (
     <header className="border-b-2 border-border bg-block-yellow">
-      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-6 py-5 md:px-10">
+      <div className="flex items-center justify-between gap-4 px-6 py-5 md:px-10">
         <Link to="/" className="font-en text-2xl tracking-wide uppercase">
           Jammy Studio
         </Link>

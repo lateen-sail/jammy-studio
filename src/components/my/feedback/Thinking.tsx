@@ -9,9 +9,9 @@ type ThinkingProps = {
 };
 
 const MESSAGES: Record<JammyKey, string> = {
-  mappy: "画面を並べているよ",
-  jenity: "データを分けているの",
-  rb: "APIの形を決めているんだ",
+  mappy: "まずは画面を並べているよ！",
+  jenity: "データを分けてるよ！君ものんびり待っててね",
+  rb: "APIの形を決めている。……少し待って",
 };
 
 /** ジャミーが考えている表示 */

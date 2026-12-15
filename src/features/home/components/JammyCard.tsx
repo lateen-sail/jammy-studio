@@ -13,7 +13,6 @@ type JammyCardProps = { jammy: JammyKey };
 
 type Card = {
   block: string;
-  description: string;
   words: string;
   shape: ComponentProps<typeof JamShape>;
   fruits: ComponentProps<typeof Illustration>[];
@@ -22,8 +21,7 @@ type Card = {
 const CARDS: Record<JammyKey, Card> = {
   mappy: {
     block: "bg-block-green",
-    description: "必要な画面と、そのつながりを考える",
-    words: "まずは画面を並べてみよう。どこから、どこへ行くのかを地図にするよ！",
+    words: "画面は全部で何枚？1枚ずつ数えて、迷子ゼロの地図にするよ！",
     shape: {
       shape: "orange",
       ink: "green",
@@ -54,9 +52,8 @@ const CARDS: Record<JammyKey, Card> = {
   },
   jenity: {
     block: "bg-block-blue",
-    description: "画面に出すものから、データの形を考える",
     words:
-      "画面に出すものを見て、データを分けるよ。同じことを2回書かないのがコツ！",
+      "あっ、分けすぎた！……ま、いっか！君も気楽に、次のデータいってみよう！",
     shape: {
       shape: "strawberry",
       ink: "blue",
@@ -86,8 +83,7 @@ const CARDS: Record<JammyKey, Card> = {
   },
   rb: {
     block: "bg-block-pink",
-    description: "画面とデータをつなぐAPIを考える",
-    words: "画面がほしいものだけを、決まった形で返す。それがAPIの仕事だよ。",
+    words: "余計なものは返さない。必要なものだけ、いつも同じ形で。",
     shape: {
       shape: "blueberry",
       ink: "pink",
@@ -122,7 +118,7 @@ const CARDS: Record<JammyKey, Card> = {
 export function JammyCard({ jammy }: JammyCardProps) {
   const nameId = useId();
   const { name, jam } = JAMMIES[jammy];
-  const { block, description, words, shape, fruits } = CARDS[jammy];
+  const { block, words, shape, fruits } = CARDS[jammy];
 
   return (
     <article
@@ -150,7 +146,6 @@ export function JammyCard({ jammy }: JammyCardProps) {
         {name}
       </h3>
       <JamTag>{jam}</JamTag>
-      <p className="text-body-sm">{description}</p>
       <Bubble
         tail="right"
         className="absolute bottom-8 left-6 z-10 w-44 transition-opacity duration-300 md:[@media(hover:hover)]:opacity-0 md:[@media(hover:hover)]:group-hover:opacity-100 md:[@media(hover:hover)]:group-focus-visible:opacity-100"

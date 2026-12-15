@@ -37,7 +37,6 @@ export function EndpointView({
     }) => (
       <ItemRow
         key={id}
-        itemId={id}
         jammy="rb"
         title={purpose}
         facts={[

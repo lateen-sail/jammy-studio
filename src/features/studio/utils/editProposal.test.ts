@@ -86,15 +86,15 @@ describe("renameItem", () => {
     ]);
   });
 
-  it("[2204] データは呼び名を、API は目的を変える", () => {
+  it("[2204][7206] データはテーブル名を、API は目的を変える", () => {
     const work = renameItem(
-      renameItem(confirmed, "jenity", { id: "reviews", name: "レビュー" }),
+      renameItem(confirmed, "jenity", { id: "reviews", name: "comments" }),
       "rb",
       { id: "list", name: "レビューを読む" },
     );
 
     expect(work.proposals.jenity?.items).toEqual([
-      { ...entity, label: "レビュー", isRenamed: true },
+      { ...entity, name: "comments", isRenamed: true },
     ]);
     expect(work.proposals.rb?.items).toEqual([
       { ...endpoint, purpose: "レビューを読む", isRenamed: true },

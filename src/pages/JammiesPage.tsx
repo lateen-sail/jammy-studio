@@ -20,14 +20,9 @@ export function JammiesPage() {
           size={224}
           className="absolute -top-4 -right-16 -z-10 rotate-12 md:-right-6 md:size-80"
         />
-        <div className="flex flex-col gap-4">
-          <h1 className="font-display text-display">
-            <Spread color="yellow">ジャミー</Spread>たち
-          </h1>
-          <p className="max-w-xl font-bold">
-            設計の担当を分け合う、ジャムの瓶のなかまたち。それぞれの得意なことで、あなたの設計を手伝います。
-          </p>
-        </div>
+        <h1 className="font-display text-display">
+          <Spread color="yellow">ジャミー</Spread>たち
+        </h1>
       </section>
       {JAMMY_KEYS.map((key, index) => (
         <JammyProfileCard

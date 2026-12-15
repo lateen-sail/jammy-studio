@@ -56,7 +56,8 @@
     ::before,
     ::after {
       animation: none !important;
-      transition-duration: 0.01ms !important;
+      /* 短い時間を付けると、Mermaid が変化の途中の寸法を測り、図が切れる */
+      transition: none !important;
     }
   }
 }

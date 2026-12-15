@@ -6,10 +6,10 @@ import { Thinking } from "@/components/my/feedback/Thinking";
 describe("Thinking", () => {
   it.each([
     ["mappy", "マッピー", "画面を並べているよ"],
-    ["jenity", "ジェニティ", "データを分けているの"],
-    ["rb", "アールビー", "APIの形を決めているんだ"],
+    ["jenity", "ジェニティ", "データを分けてるよ！君ものんびり待っててね"],
+    ["rb", "アールビー", "APIの形を決めている。……少し待って"],
   ] as const)(
-    "[1801][1803] %s の考え中は、担当のジャミーと文が、読み上げる場所に出る",
+    "[1801][1803][7209] %s の考え中は、担当のジャミーと文が、読み上げる場所に出る",
     (jammy, name, message) => {
       render(<Thinking jammy={jammy} />);
 

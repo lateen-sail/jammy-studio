@@ -22,7 +22,7 @@ export function WorkRow({ work, onDelete }: WorkRowProps) {
   const step = resolveStep(work, work.current);
 
   return (
-    <li className="group relative grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:px-10 lg:grid-cols-[1fr_17rem_8rem_auto] lg:gap-8">
+    <li className="group relative grid grid-cols-[1fr_auto_auto] items-center gap-x-6 gap-y-3 px-6 py-6 md:px-10 lg:grid-cols-[1fr_auto_auto_auto] lg:gap-x-8">
       <div className="col-span-full flex min-w-0 flex-col gap-1 lg:col-span-1">
         <h2 className="font-display text-heading-3 wrap-anywhere">
           {isReady ? (
@@ -49,37 +49,30 @@ export function WorkRow({ work, onDelete }: WorkRowProps) {
             {idea}
           </p>
         )}
+        <p className="flex flex-wrap gap-x-3 pt-1 text-caption">
+          <span className="sr-only">更新日</span>
+          <time dateTime={updatedAt}>{formatDate(new Date(updatedAt))}</time>
+          <span className="font-bold">
+            {isReady ? "設計書ができました" : `${JAMMIES[step].name}のステップ`}
+          </span>
+        </p>
       </div>
-      <div className="col-span-full flex items-center gap-3 lg:col-span-1">
-        <span className="flex shrink-0 items-end">
-          {JAMMY_KEYS.map((jammy) => (
-            <Jammy
-              key={jammy}
-              jammy={jammy}
-              size={48}
-              decorative
-              className={cn(
-                "transition-[rotate] duration-300 group-hover:-rotate-3",
-                jammy !== step &&
-                  proposals[jammy]?.status !== "confirmed" &&
-                  "opacity-35",
-              )}
-            />
-          ))}
-        </span>
-        <span className="text-body-sm font-bold">
-          {isReady ? "設計書ができました" : `${JAMMIES[step].name}のステップ`}
-        </span>
-      </div>
-      <p className="flex items-center gap-3 font-en text-lg tracking-wide">
-        <span className="sr-only">更新日</span>
-        <time dateTime={updatedAt}>{formatDate(new Date(updatedAt))}</time>
-        <ArrowRight
-          className="size-5 transition-transform group-hover:translate-x-1"
-          strokeWidth={2.5}
-          aria-hidden
-        />
-      </p>
+      <span className="flex items-end">
+        {JAMMY_KEYS.map((jammy) => (
+          <Jammy
+            key={jammy}
+            jammy={jammy}
+            size={48}
+            decorative
+            className={cn(
+              "transition-[rotate] duration-300 group-hover:-rotate-3",
+              jammy !== step &&
+                proposals[jammy]?.status !== "confirmed" &&
+                "opacity-35",
+            )}
+          />
+        ))}
+      </span>
       <div className="relative">
         <DeleteWork
           title={title}
@@ -88,6 +81,11 @@ export function WorkRow({ work, onDelete }: WorkRowProps) {
           }}
         />
       </div>
+      <ArrowRight
+        className="size-5 transition-transform group-hover:translate-x-1"
+        strokeWidth={2.5}
+        aria-hidden
+      />
     </li>
   );
 }

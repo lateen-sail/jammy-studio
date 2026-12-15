@@ -94,33 +94,30 @@ test("[3302] フォントとサンプルは、自分のオリジンから配信�
   }
 });
 
-const FOOTER_NOTICES = [
+const INFO_NOTICES = [
   "ダミーのサンプルです",
-  "書いたアイデアは提案に反映されません",
+  "書いたアイデアは反映されません",
   "作品はこのブラウザにだけ保存し、外部には送りません",
 ];
 
 const PAGES = [
+  { label: "ホーム", path: "/" },
   {
-    label: "ホーム",
-    path: "/",
-    notice:
-      "提案はダミーのサンプルです。見本のほかのアイデアには、共通のサンプルを返します。入力した内容は外部に送りません。",
+    label: "情報の扱い",
+    path: "/privacy",
   },
   {
     label: "スタジオ",
     path: null,
-    notice: "これはダミーのサンプルです。書いたアイデアは反映されません",
   },
   {
     label: "作品の一覧",
     path: "/works",
-    notice: "作品はこのブラウザにだけ保存されます",
   },
 ];
 
-for (const { label, path, notice } of PAGES) {
-  test(`[3303] ${label}に、情報の扱いの案内と、フッターの案内が出る`, async ({
+for (const { label, path } of PAGES) {
+  test(`[3303][7202] ${label}の右下の案内から、サンプルと保存の扱いが読める`, async ({
     page,
   }) => {
     if (path) {
@@ -132,10 +129,24 @@ for (const { label, path, notice } of PAGES) {
       await expect(page).toHaveURL(/\/studio\//);
     }
 
-    await expect(page.getByRole("main").getByText(notice)).toBeVisible();
-    const footer = page.getByRole("contentinfo");
-    for (const text of FOOTER_NOTICES) {
-      await expect(footer).toContainText(text);
+    const info = page.getByRole("complementary", { name: "提案について" });
+    await info.getByRole("button", { name: "提案について" }).click();
+    for (const text of INFO_NOTICES) {
+      await expect(info.getByText(text)).toBeVisible();
     }
   });
 }
+
+test("[3303][7202] 情報の扱いに、個人情報、提案、保存の案内が出る", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+
+  for (const text of [
+    "アイデアには、名前、住所、連絡先などの個人情報を書かないでください。",
+    "ジャミーの提案は、あらかじめ用意したダミーのサンプルです。",
+    "作品はこのブラウザにだけ保存し、外部には送りません。",
+  ]) {
+    await expect(page.getByRole("main").getByText(text)).toBeVisible();
+  }
+});

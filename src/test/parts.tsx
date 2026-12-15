@@ -15,7 +15,7 @@ import { Thinking } from "@/components/my/feedback/Thinking";
 import { SampleError } from "@/lib/jammySamples";
 import { JAMMY_KEYS } from "@/types/work";
 
-const TAILS = ["bottom", "right", "left"] as const;
+const TAILS = ["bottom", "bottom-center", "right", "left", "none"] as const;
 const SPREAD_COLORS = ["yellow", "orange", "pink", "blue", "green"] as const;
 const ILLUSTRATIONS = [
   "butter-knife",

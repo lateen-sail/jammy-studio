@@ -19,7 +19,7 @@ const SCREENS: Screen[] = [
     name: "作品の一覧",
     path: "/works",
     seed: sampleWork("mappy"),
-    ready: "新しい作品",
+    ready: "マッピーのステップ",
   },
   ...(["mappy", "jenity", "rb"] as const).map((step) => ({
     name: `スタジオの ${step}`,

@@ -34,7 +34,6 @@ function validate(idea: string) {
 /** アイデアの入力、見本、送信 */
 export function IdeaField({ onSubmit, submitting }: IdeaFieldProps) {
   const id = useId();
-  const hintId = `${id}-hint`;
   const countId = `${id}-count`;
   const errorId = `${id}-error`;
   const samplesId = `${id}-samples`;
@@ -81,7 +80,7 @@ export function IdeaField({ onSubmit, submitting }: IdeaFieldProps) {
         }}
         aria-required
         aria-invalid={error !== undefined}
-        aria-describedby={`${error ? `${errorId} ` : ""}${hintId} ${countId}`}
+        aria-describedby={`${error ? `${errorId} ` : ""}${countId}`}
         className="min-h-32 w-full resize-y border-2 bg-input p-4"
       />
       {error ? (
@@ -94,19 +93,16 @@ export function IdeaField({ onSubmit, submitting }: IdeaFieldProps) {
           {error}
         </p>
       ) : null}
-      <div className="flex justify-between gap-4 text-body-sm">
-        <p id={hintId}>個人情報は書かないでください</p>
-        <p id={countId}>
-          <span className="font-en tracking-wide" aria-hidden>
-            {count} / {MAX_LENGTH}
-          </span>
-          <span className="sr-only">
-            {remaining >= 0
-              ? `残り${remaining}文字`
-              : `${MAX_LENGTH}文字を${-remaining}文字超えています`}
-          </span>
-        </p>
-      </div>
+      <p id={countId} className="text-body-sm">
+        <span className="font-en tracking-wide" aria-hidden>
+          {count} / {MAX_LENGTH}
+        </span>
+        <span className="sr-only">
+          {remaining >= 0
+            ? `残り${remaining}文字`
+            : `${MAX_LENGTH}文字を${-remaining}文字超えています`}
+        </span>
+      </p>
       <div
         role="group"
         aria-labelledby={samplesId}
@@ -135,9 +131,6 @@ export function IdeaField({ onSubmit, submitting }: IdeaFieldProps) {
       >
         ジャミーに渡す
       </Button>
-      <p className="max-w-96 text-caption">
-        提案はダミーのサンプルです。見本のほかのアイデアには、共通のサンプルを返します。入力した内容は外部に送りません。
-      </p>
     </form>
   );
 }

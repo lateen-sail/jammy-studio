@@ -60,7 +60,8 @@ export function WorksList() {
         </p>
       ) : null}
       {works.length > 0 ? (
-        <ul className="divide-y-2 border-b-2 bg-block-lavender">
+        // 最後の行が、右下の角の案内に隠れないようにする
+        <ul className="mb-12 divide-y-2 border-b-2 bg-block-lavender">
           {works.map((work) => (
             <WorkRow
               key={work.id}
