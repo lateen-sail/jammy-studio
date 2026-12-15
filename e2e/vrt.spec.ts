@@ -7,6 +7,7 @@ type VrtPage = { taskId: string; name: string; path: string };
 const PAGES: VrtPage[] = [
   { taskId: "1906", name: "home", path: "/" },
   { taskId: "3003", name: "jammies", path: "/jammies" },
+  { taskId: "7210", name: "privacy", path: "/privacy" },
 ];
 
 test.skip(
