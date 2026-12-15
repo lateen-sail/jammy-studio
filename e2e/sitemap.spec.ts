@@ -174,6 +174,35 @@ test("[2106] 図の文字が箱からはみ出さない", async ({ page }) => {
   expect(Math.max(...overflows)).toBeLessThanOrEqual(0);
 });
 
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`[7211] 動きの設定が ${reducedMotion} でも、図の箱がすべて図の中に収まる`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await seedWork(page, WORK);
+    await page.goto(STUDIO);
+    await expect(diagram(page)).toBeVisible();
+
+    const overflows = await diagram(page)
+      .locator("svg")
+      .first()
+      .evaluate((svg) => {
+        const frame = svg.getBoundingClientRect();
+        return [...svg.querySelectorAll(".mindmap-node")].map((node) => {
+          const box = node.getBoundingClientRect();
+          return Math.max(
+            frame.left - box.left,
+            box.right - frame.right,
+            frame.top - box.top,
+            box.bottom - frame.bottom,
+          );
+        });
+      });
+    expect(overflows).toHaveLength(PAGE_NAMES.length);
+    expect(Math.max(...overflows)).toBeLessThanOrEqual(0);
+  });
+}
+
 test("[2101] 提案を表示したスタジオは WCAG 2.2 AA を満たす @a11y", async ({
   page,
 }) => {
