@@ -4,7 +4,7 @@ import { sampleWork, seedWork, WORK, workWith } from "./support/works";
 const PAGES = [
   {
     path: "/",
-    heading: /^アイデアを入れたら、\s*ジャミー\s*と設計しよう$/,
+    heading: /^アイデアを入れて、\s*ジャミー\s*たちと\s*一緒に設計しよう$/,
     title: "ホーム | Jammy Studio",
   },
   { path: "/works", heading: "作品", title: "作品 | Jammy Studio" },
@@ -12,6 +12,11 @@ const PAGES = [
     path: "/jammies",
     heading: /^ジャミー\s*たち$/,
     title: "ジャミー | Jammy Studio",
+  },
+  {
+    path: "/privacy",
+    heading: /^情報\s*の扱い$/,
+    title: "情報の扱い | Jammy Studio",
   },
   {
     path: `/studio/${WORK.id}`,
@@ -82,7 +87,7 @@ test("[1303] 知らないURLでは、見つからないことを伝え、ホー�
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /^アイデアを入れたら、\s*ジャミー\s*と設計しよう$/,
+      name: /^アイデアを入れて、\s*ジャミー\s*たちと\s*一緒に設計しよう$/,
     }),
   ).toBeVisible();
 });

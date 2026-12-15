@@ -1,9 +1,9 @@
 import { HeadContent, Outlet } from "@tanstack/react-router";
 
-import { Footer } from "@/components/my/navigation/Footer";
 import { Header } from "@/components/my/navigation/Header";
+import { SampleInfo } from "@/components/my/overlay/SampleInfo";
 
-/** 全画面の枠。ヘッダーとフッターで中身を挟み、フッターを画面の下に置く */
+/** 全画面の枠。上にヘッダーを置き、右下の角にサンプルの案内を追従させる */
 export function RootLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -12,7 +12,7 @@ export function RootLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      <SampleInfo />
     </div>
   );
 }

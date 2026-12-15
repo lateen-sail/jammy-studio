@@ -7,6 +7,7 @@ const pages = [
   "/",
   "/works",
   "/jammies",
+  "/privacy",
   "/studio/missing",
   "/toast/missing",
   "/no-such-page",
