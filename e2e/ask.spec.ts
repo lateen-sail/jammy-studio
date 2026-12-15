@@ -12,7 +12,7 @@ const JAMMIES = [
 ] as const;
 const REVIEWS = "感想は、なぜ分けたの？";
 const REVIEWS_ANSWER =
-  "本のテーブルに感想を入れると、1冊に1つしか書けなくなっちゃうの。分けておけば、何人でも、何回でも書けるよ！";
+  "本のテーブルに感想を入れると、1冊に1つしか書けないんだって。分けておけば、君は何人でも何回でも書いていいからね！";
 
 type Step = (typeof JAMMIES)[number]["step"];
 
@@ -24,9 +24,9 @@ function questions(page: Page) {
   return talk(page).getByRole("group", { name: /に「なぜ？」を聞く$/ });
 }
 
-/** 会話の吹き出し。1つ目は提案のせりふ */
+/** 会話の吹き出し */
 function bubbles(page: Page) {
-  return talk(page).locator("p:has(> svg)");
+  return talk(page).getByRole("group").locator("p");
 }
 
 async function open(page: Page, step: Step = "jenity") {
@@ -51,7 +51,7 @@ for (const { step, name } of JAMMIES) {
   });
 }
 
-test("[2602] 質問を選ぶと、利用者の吹き出しのあと、答えが少しずつ表示される", async ({
+test("[2602][7204] 質問を選ぶと、利用者の吹き出しのあと、答えが少しずつ表示される", async ({
   page,
 }) => {
   await open(page);
@@ -67,6 +67,8 @@ test("[2602] 質問を選ぶと、利用者の吹き出しのあと、答えが�
   await expect(chip).toBeEnabled();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   await expect(chip).toBeFocused();
+  // 話し手は左右の寄りでわかるため、しっぽは付けない
+  await expect(answer.locator("svg")).toHaveCount(0);
   // 利用者の吹き出しは右、ジャミーの吹き出しは左に寄る
   const learner = await bubbles(page)
     .filter({ hasText: REVIEWS })
@@ -82,47 +84,18 @@ test("[2602] 続けて聞け、ステップを移って戻っても会話が残�
   await open(page);
   await questions(page).getByRole("button").nth(0).click();
   await questions(page).getByRole("button").nth(1).click();
-  await expect(bubbles(page)).toHaveCount(5);
+  await expect(bubbles(page)).toHaveCount(4);
 
   const steps = page.getByRole("navigation", { name: "ステップ" });
   await steps.getByRole("link", { name: "画面" }).click();
-  await expect(bubbles(page)).toHaveCount(1);
+  await expect(bubbles(page)).toHaveCount(0);
   await steps.getByRole("link", { name: "データ" }).click();
-  await expect(bubbles(page)).toHaveCount(5);
+  await expect(bubbles(page)).toHaveCount(4);
 
   // 会話は保存しない
   await page.reload();
   await expect(questions(page)).toBeVisible();
-  await expect(bubbles(page)).toHaveCount(1);
-});
-
-test("[2603] 項目の「なぜ？」で、その項目の質問が選ばれる", async ({
-  page,
-}) => {
-  await open(page);
-
-  await page
-    .getByRole("button", { name: "「感想」の「なぜ？」を聞く" })
-    .click();
-
-  await expect(
-    questions(page).getByRole("button", { name: REVIEWS }),
-  ).toHaveAttribute("aria-pressed", "true");
-  const turn = talk(page).getByRole("group", { name: REVIEWS });
-  await expect(turn).toBeFocused();
-  await expect(turn).toBeInViewport({ ratio: 1 });
-  await expect(turn).toContainText(REVIEWS_ANSWER);
-});
-
-test("[2603] 質問のない項目には「なぜ？」が出ない", async ({ page }) => {
-  await open(page);
-
-  await expect(
-    page.getByRole("button", { name: /^「.+」の「なぜ？」を聞く$/ }),
-  ).toHaveCount(3);
-  await expect(
-    page.getByRole("button", { name: "「利用者」の「なぜ？」を聞く" }),
-  ).toHaveCount(0);
+  await expect(bubbles(page)).toHaveCount(0);
 });
 
 test("[2604] 答えが、読み上げで1回だけ全文伝わる", async ({ page }) => {

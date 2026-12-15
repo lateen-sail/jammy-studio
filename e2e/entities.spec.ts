@@ -5,7 +5,7 @@ import { expect, test } from "./support/test";
 import { seedWork, WORK } from "./support/works";
 
 const STUDIO = `/studio/${WORK.id}`;
-const LABELS = ["利用者", "本", "感想", "おすすめ"];
+const NAMES = ["users", "books", "reviews", "recommendations"];
 /** サイトマップを確定し、名前を1つ変え、「本の詳細」を消した作品 */
 const CONFIRMED = {
   ...WORK,
@@ -45,7 +45,7 @@ function figure(page: Page) {
 async function open(page: Page) {
   await seedWork(page, CONFIRMED);
   await page.goto(`${STUDIO}?step=jenity`);
-  await expect(headings(page)).toHaveText(LABELS);
+  await expect(headings(page)).toHaveText(NAMES);
 }
 
 test("[2401] 考え中のあと、データが ER図と一覧で表示される", async ({
@@ -55,25 +55,26 @@ test("[2401] 考え中のあと、データが ER図と一覧で表示される"
   await page.goto(`${STUDIO}?step=jenity`);
 
   await expect(
-    page.getByRole("status").filter({ hasText: "データを分けているの" }),
+    page.getByRole("status").filter({ hasText: "データを分けてるよ" }),
   ).toBeVisible();
 
-  await expect(headings(page)).toHaveText(LABELS);
-  for (const name of ["users", "books", "reviews", "recommendations"]) {
+  await expect(headings(page)).toHaveText(NAMES);
+  for (const name of NAMES) {
     await expect(
       figure(page).getByRole("list", { name: `${name} の項目` }),
     ).toBeVisible();
   }
-  await expect(page.getByText("データを4つに分けたよ")).toBeVisible();
 });
 
-test("[2402] 各行に、項目、関係、使う画面、理由が出る", async ({ page }) => {
+test("[2402][7206] 各行に、項目、関係、使う画面、理由が出る", async ({
+  page,
+}) => {
   await open(page);
 
   const row = list(page).getByRole("listitem").nth(1);
   // サイトマップで変えた名前で出し、消した「本の詳細」は出さない
   await expect(row).toHaveText(
-    /本\s*books\s*(?:なぜ？)?\s*項目\s*id, title, author, isbn\s*関係\s*books 1 対 多 reviews、books 1 対 多 recommendations\s*使う画面\s*図書室\s*なぜ？/,
+    /^books\s*項目\s*id, title, author, isbn\s*関係\s*reviews 1:N、recommendations 1:N\s*使う画面\s*図書室\s*君は、同じことを/,
   );
 });
 
@@ -105,25 +106,25 @@ test("[2403] コピーできないときは、そのことを伝える", async (
   await expect(page.getByText("コピーできませんでした")).toBeVisible();
 });
 
-test("[2404] 名前を変える、消す、足すと、ER図と一覧が変わり、再読み込みしても残る", async ({
+test("[2404][7206] 名前を変える、消す、足すと、ER図と一覧が変わり、再読み込みしても残る", async ({
   page,
 }) => {
   await open(page);
 
-  await page.getByRole("button", { name: "「本」の名前を変える" }).click();
-  await page.getByRole("textbox", { name: "名前" }).fill("書籍");
+  await page.getByRole("button", { name: "「books」の名前を変える" }).click();
+  await page.getByRole("textbox", { name: "テーブル名" }).fill("novels");
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "「おすすめ」を消す" }).click();
-  await expect(page.getByText("「おすすめ」を消しました")).toBeVisible();
+  await page.getByRole("button", { name: "「recommendations」を消す" }).click();
+  await expect(page.getByText("「recommendations」を消しました")).toBeVisible();
   await page.getByRole("button", { name: "テーブルを足す" }).click();
   await page.getByRole("textbox", { name: "名前", exact: true }).fill("タグ");
   await page.getByRole("textbox", { name: "テーブル名" }).fill("tags");
   await page.getByRole("checkbox", { name: "図書室" }).check();
   await page.getByRole("button", { name: "足す", exact: true }).click();
 
-  const edited = ["利用者", "書籍", "感想", "タグ"];
+  const edited = ["users", "novels", "reviews", "tags"];
   await expect(headings(page)).toHaveText(edited);
-  await expect(figure(page)).toContainText("books書籍");
+  await expect(figure(page)).toContainText("novels本");
   await expect(figure(page)).toContainText("tagsタグ");
   await expect(figure(page)).not.toContainText("recommendations");
   await expect(list(page).getByRole("listitem").last()).toContainText(
@@ -150,19 +151,19 @@ test("[2404] 作り直すと、直した名前が残り、消したデータが�
   page,
 }) => {
   await open(page);
-  await page.getByRole("button", { name: "「本」の名前を変える" }).click();
-  await page.getByRole("textbox", { name: "名前" }).fill("書籍");
+  await page.getByRole("button", { name: "「books」の名前を変える" }).click();
+  await page.getByRole("textbox", { name: "テーブル名" }).fill("novels");
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "「感想」を消す" }).click();
+  await page.getByRole("button", { name: "「reviews」を消す" }).click();
   await expect(headings(page)).toHaveCount(3);
 
   await page.getByRole("button", { name: "作り直す" }).click();
 
   await expect(headings(page)).toHaveText([
-    "利用者",
-    "書籍",
-    "感想",
-    "おすすめ",
+    "users",
+    "novels",
+    "reviews",
+    "recommendations",
   ]);
 });
 

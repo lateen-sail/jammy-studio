@@ -7,9 +7,9 @@ import { sampleWork, seedWork, WORK, workWith } from "./support/works";
 const TOAST = `/toast/${WORK.id}`;
 const SAMPLE_CHUNK = /\/assets\/reading-[\w-]+\.js$/;
 const POINTS = [
-  { name: "マッピー", text: "画面から考えると、データが決めやすいよ。" },
-  { name: "ジェニティ", text: "多対多は、間にテーブルをはさむの。" },
-  { name: "アールビー", text: "APIは画面の操作から決める。" },
+  { name: "マッピー", text: "まず画面、次にデータ！" },
+  { name: "ジェニティ", text: "君も、友だちの感想が読みたいよね？" },
+  { name: "アールビー", text: "APIは、画面の操作から決める。" },
 ];
 
 function title(page: Page) {
@@ -76,7 +76,7 @@ test("[2701] スタジオで確定すると設計書の頭が見え、ステッ�
   await expect(page).toHaveURL(`/studio/${WORK.id}?step=rb`);
 });
 
-test("[2702] 考え中のあと、3人の学んだポイントが表示され、作品に残る", async ({
+test("[2702][7207] 考え中のあと、3人の学んだポイントが表示され、作品に残る", async ({
   page,
 }) => {
   await open(page);
@@ -88,7 +88,20 @@ test("[2702] 考え中のあと、3人の学んだポイントが表示され、
   await expect(articles).toHaveCount(3);
   for (const [index, { name, text }] of POINTS.entries()) {
     await expect(articles.nth(index)).toContainText(text);
-    await expect(articles.nth(index)).toContainText(name);
+    const jammy = articles.nth(index).getByRole("img", { name });
+    await expect(jammy).toBeVisible();
+    // ジャミーは、吹き出しのしっぽの下の中央に立つ
+    const [card, jar] = await Promise.all([
+      articles.nth(index).boundingBox(),
+      jammy.boundingBox(),
+    ]);
+    expect(
+      Math.abs(
+        (card?.x ?? 0) +
+          (card?.width ?? 0) / 2 -
+          ((jar?.x ?? Infinity) + (jar?.width ?? 0) / 2),
+      ),
+    ).toBeLessThan(3);
   }
 
   // 作品に残るため、サンプルを読み込めなくても出る

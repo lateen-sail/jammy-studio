@@ -61,7 +61,6 @@ test("[2101] 考え中のあと、サイトマップが図と一覧で表示さ�
   for (const name of PAGE_NAMES) {
     await expect(diagram(page).getByText(name, { exact: true })).toBeVisible();
   }
-  await expect(page.getByText("画面を6つ並べたよ")).toBeVisible();
 });
 
 test("[2101] 読み込んだ提案は作品に残り、開き直しても考え中にならない", async ({
@@ -151,9 +150,6 @@ test("[2106] 図を読み込めなくても、一覧で確かめられる", asyn
   await page.goto(STUDIO);
 
   await expect(page.getByText("図を表示できませんでした")).toBeVisible();
-  await expect(
-    page.getByText("画面のつながりは下の一覧でも確かめられます"),
-  ).toBeVisible();
   await expect(rows(page)).toHaveCount(PAGE_NAMES.length);
 });
 

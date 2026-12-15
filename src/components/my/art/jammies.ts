@@ -27,7 +27,8 @@ export const JAMMIES: Record<JammyKey, JammyProfile> = {
       "ポジティブで明るいが、実はかなり几帳面",
       "全体像を俯瞰して考える戦略家",
     ],
-    motto: "使う人が何をしたいかから、画面を並べるよ。",
+    motto:
+      "まずは、使う人が何をしたいか。そこから順番に、迷子ゼロの道をボクが引くよ！",
   },
   jenity: {
     key: "jenity",
@@ -40,7 +41,8 @@ export const JAMMIES: Record<JammyKey, JammyProfile> = {
       "飽きっぽいけど切り替え早い",
       "失敗しても3秒で立ち直る",
     ],
-    motto: "同じことを2回書かないように、データを分けるの。",
+    motto:
+      "君は、同じことを2回書いちゃった？いいのいいの、よくある！データを1か所にまとめれば、直すのも1回だよ！",
   },
   rb: {
     key: "rb",
@@ -53,6 +55,7 @@ export const JAMMIES: Record<JammyKey, JammyProfile> = {
       "相手の気持ちを察して最適な返答を返す聞き上手",
       "ロジカル思考で無駄が嫌い",
     ],
-    motto: "画面が必要なものだけを、決まった形で返すんだ。",
+    motto:
+      "何がほしいか、先に聞く。……あとは、必要なものだけを、決まった形で返す。",
   },
 };

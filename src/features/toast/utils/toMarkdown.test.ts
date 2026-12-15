@@ -84,7 +84,9 @@ describe("toMarkdown", () => {
     );
     expect(markdown).toContain("| id | id | PK | 必須 |");
     expect(markdown).toContain("レスポンスの例\n\n```json\n{\n");
-    expect(markdown).toContain("- **アールビー**：APIは画面の操作から決める。");
+    expect(markdown).toContain(
+      "- **アールビー**：APIは、画面の操作から決める。",
+    );
   });
 
   it("[2804] 最後に、提案がダミーのサンプルであることを書く", async () => {
