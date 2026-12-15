@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 import { SampleChip } from "@/components/my/action/SampleChip";
 import { JAMMIES } from "@/components/my/art/jammies";
 import type { WhyQuestion } from "@/types/sample";
@@ -21,17 +19,12 @@ export function WhyQuestions({
   onAsk,
   disabled,
 }: WhyQuestionsProps) {
-  const labelId = useId();
-
   return (
     <div
       role="group"
-      aria-labelledby={labelId}
+      aria-label={`${JAMMIES[jammy].name}に「なぜ？」を聞く`}
       className="flex flex-col items-start gap-2"
     >
-      <p id={labelId} className="text-body-sm font-bold">
-        {JAMMIES[jammy].name}に「なぜ？」を聞く
-      </p>
       {questions.map((question) => (
         <SampleChip
           key={question.id}

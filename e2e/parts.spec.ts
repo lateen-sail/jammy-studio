@@ -195,6 +195,28 @@ for (const tail of ["bottom", "right", "left"] as const) {
   });
 }
 
+test("[7207] tail が bottom-center の吹き出しは、しっぽが下の中央に出る", async ({
+  page,
+}) => {
+  const target = bubble(page, "しっぽがbottom-centerの");
+  expect((await tailOverhang(target)).bottom).toBeGreaterThan(5);
+
+  const offset = await target.evaluate((element) => {
+    const center = ({ left, right }: DOMRect) => (left + right) / 2;
+    const tail = element.querySelector("svg");
+    if (!tail) throw new Error("しっぽがない");
+    return (
+      center(tail.getBoundingClientRect()) -
+      center(element.getBoundingClientRect())
+    );
+  });
+  expect(Math.abs(offset)).toBeLessThan(1);
+});
+
+test("[7204] tail が none の吹き出しには、しっぽがない", async ({ page }) => {
+  await expect(bubble(page, "しっぽがnoneの").locator("svg")).toHaveCount(0);
+});
+
 test("[1601] 吹き出しは白い面、learner は黄の面で、しっぽも同じ色になる", async ({
   page,
 }) => {
@@ -400,8 +422,8 @@ function thinkingJammy(page: Page, message: string) {
 
 for (const message of [
   "画面を並べているよ",
-  "データを分けているの",
-  "APIの形を決めているんだ",
+  "データを分けてるよ",
+  "APIの形を決めている",
 ]) {
   test(`[1801] 「${message}」の間、ジャミーが左右に揺れ続ける`, async ({
     page,

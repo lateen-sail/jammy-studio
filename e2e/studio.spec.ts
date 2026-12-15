@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./support/test";
-import { seedWork, WORK, workWith } from "./support/works";
+import { sampleWork, seedWork, WORK, workWith } from "./support/works";
 
 const STUDIO = `/studio/${WORK.id}`;
 
@@ -27,7 +27,7 @@ test("[2001] 始めたばかりの作品では、マッピーだけ開ける", a
     /画面.*いまここ/,
     /データ.*まだ/,
     /API.*まだ/,
-    /設計書.*さいご/,
+    /設計書.*まだ/,
   ]);
   await expect(steps(page).getByRole("link")).toHaveCount(1);
   await expect(steps(page).getByRole("link")).toHaveAttribute(
@@ -36,7 +36,7 @@ test("[2001] 始めたばかりの作品では、マッピーだけ開ける", a
   );
 });
 
-test("[2001] 確定したステップは「できた」、次に開けるステップは「つぎ」になる", async ({
+test("[2001][7203] 確定したステップは「できた」、次に開けるステップは「つぎ」になる", async ({
   page,
 }) => {
   await seedWork(page, workWith("mappy", "jenity"));
@@ -46,7 +46,7 @@ test("[2001] 確定したステップは「できた」、次に開けるステ�
     /画面.*できた/,
     /データ.*いまここ/,
     /API.*つぎ/,
-    /設計書.*さいご/,
+    /設計書.*まだ/,
   ]);
   await expect(steps(page).getByRole("link", { name: "設計書" })).toHaveCount(
     0,
@@ -107,17 +107,27 @@ test("[2003] 開けないステップの URL では、確定していない最�
   await expect(page).toHaveURL("/");
 });
 
-test("[2004] 提案の列の上に、ダミーのサンプルであることが表示される", async ({
+test("[7204][7205] 話す列に最初の吹き出しがなく、提案の列に注記と行の「なぜ？」のボタンがない", async ({
   page,
 }) => {
-  await seedWork(page, WORK);
-  await page.goto(STUDIO);
+  await seedWork(page, sampleWork("mappy", "jenity"));
+  for (const step of ["mappy", "jenity", "rb"]) {
+    await page.goto(`${STUDIO}?step=${step}`);
+    await expect(page.getByRole("button", { name: "作り直す" })).toBeVisible();
+    const talk = page.getByRole("complementary", { name: /と話す$/ });
+    await expect(
+      talk.getByRole("group", { name: /に「なぜ？」を聞く$/ }),
+    ).toBeVisible();
 
-  await expect(
-    page
-      .getByRole("region", { name: /^画面\s*のつながり$/ })
-      .getByText("これはダミーのサンプルです。書いたアイデアは反映されません"),
-  ).toBeVisible();
+    await expect(talk.getByText("に「なぜ？」を聞く")).toHaveCount(0);
+    await expect(talk.getByRole("paragraph")).toHaveCount(0);
+    const main = page.getByRole("main");
+    await expect(main.getByText("ダミーのサンプル")).toHaveCount(0);
+    await expect(main.getByText("確かめられます")).toHaveCount(0);
+    await expect(
+      main.getByRole("list").getByRole("button", { name: "なぜ？" }),
+    ).toHaveCount(0);
+  }
 });
 
 for (const width of [320, 768, 1024]) {
