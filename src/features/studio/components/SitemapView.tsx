@@ -27,7 +27,6 @@ export function SitemapView({
   const rows = items.map(({ id, name, purpose, parentId, kind, reason }) => (
     <ItemRow
       key={id}
-      itemId={id}
       jammy="mappy"
       title={name}
       facts={[
@@ -50,15 +49,10 @@ export function SitemapView({
   return (
     <>
       {items.length > 0 ? (
-        <figure className="flex flex-col gap-3">
-          <MermaidDiagram
-            code={sitemapToMermaid(items)}
-            label="サイトマップの図"
-          />
-          <figcaption className="text-body-sm">
-            サイトマップの図。画面のつながりは下の一覧でも確かめられます
-          </figcaption>
-        </figure>
+        <MermaidDiagram
+          code={sitemapToMermaid(items)}
+          label="サイトマップの図"
+        />
       ) : null}
       <ItemList
         label="画面の一覧"

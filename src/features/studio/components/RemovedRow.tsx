@@ -16,7 +16,7 @@ export function RemovedRow({ title, onUndo }: RemovedRowProps) {
   }, []);
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-4 border-b-2 py-6">
+    <li className="flex flex-wrap items-center justify-between gap-4 py-6 last:pb-0">
       <p
         id={messageId}
         className="min-w-0 text-body-sm font-bold wrap-anywhere"

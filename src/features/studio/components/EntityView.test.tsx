@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EntityView } from "@/features/studio/components/EntityView";
@@ -46,12 +46,12 @@ const SHARES: EntityItem = {
   pageIds: [],
 };
 
-function renderView(items: EntityItem[]) {
+function renderView(items: EntityItem[], onRename = vi.fn()) {
   return render(
     <EntityView
       items={items}
       pages={PAGES}
-      onRename={vi.fn()}
+      onRename={onRename}
       onRemove={vi.fn()}
       onUndo={vi.fn()}
     />,
@@ -59,7 +59,7 @@ function renderView(items: EntityItem[]) {
 }
 
 describe("EntityView", () => {
-  it("[2402] 各行に、項目、関係、使う画面、ジェニティの理由が出る", () => {
+  it("[2402][7206] 各行に、項目、関係、使う画面、ジェニティの理由が出る", () => {
     renderView([USERS, SHARES]);
 
     const list = screen.getByRole("list", { name: "データの一覧" });
@@ -67,9 +67,32 @@ describe("EntityView", () => {
       .getAllByRole("listitem")
       .map(({ textContent }) => textContent);
     expect(rows).toEqual([
-      "利用者users項目id関係users 1 対 多 shares使う画面ホーム、マイページなぜ？　まとめたよ",
-      "おすすめshares項目id, from_user_id, to_user_id関係users 1 対 多 shares使う画面なし",
+      "users項目id関係shares 1:N使う画面ホーム、マイページまとめたよ",
+      "shares項目id, from_user_id, to_user_id関係users 1:N使う画面なし",
     ]);
+  });
+
+  it("[7206] 「名前を変える」でテーブル名を変え、使えない名前では理由が出る", () => {
+    const onRename = vi.fn();
+    renderView([USERS, SHARES], onRename);
+    fireEvent.click(
+      screen.getByRole("button", { name: "「shares」の名前を変える" }),
+    );
+    const field = screen.getByRole("textbox", { name: "テーブル名" });
+
+    for (const [name, reason] of [
+      ["おすすめ", "半角の小文字"],
+      ["users", "同じテーブル名"],
+    ] as const) {
+      fireEvent.change(field, { target: { value: name } });
+      fireEvent.click(screen.getByRole("button", { name: "保存する" }));
+      expect(screen.getByRole("alert")).toHaveTextContent(reason);
+    }
+    expect(onRename).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: "gifts" } });
+    fireEvent.click(screen.getByRole("button", { name: "保存する" }));
+    expect(onRename).toHaveBeenCalledWith("shares", "gifts");
   });
 
   it("[2401] ER図の表に、項目と主キー、外部キーが出る", () => {

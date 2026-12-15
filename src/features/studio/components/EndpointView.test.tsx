@@ -26,7 +26,7 @@ const ITEMS: EndpointItem[] = [
 ];
 
 describe("EndpointView", () => {
-  it("[2502] 各行に、目的、メソッド、パス、使う画面、例、アールビーの理由が出る", () => {
+  it("[2502][7205] 各行に、目的、メソッド、パス、使う画面、例、アールビーの理由が出る", () => {
     render(
       <EndpointView
         items={ITEMS}
@@ -41,7 +41,7 @@ describe("EndpointView", () => {
       .getAllByRole("listitem")
       .map(({ textContent }) => textContent);
     expect(rows).toEqual([
-      '感想を残すメソッドPOSTパス/reviews使う画面感想を書くリクエストの例{\n  "a": 1\n}レスポンスの例{\n  "id": "r1"\n}なぜ？　ボタンがこれになるんだ',
+      '感想を残すメソッドPOSTパス/reviews使う画面感想を書くリクエストの例{\n  "a": 1\n}レスポンスの例{\n  "id": "r1"\n}ボタンがこれになるんだ',
       "感想を読むメソッドGETパス/reviews使う画面なしレスポンスの例{}",
     ]);
   });

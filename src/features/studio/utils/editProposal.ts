@@ -10,7 +10,7 @@ type Item<K extends JammyKey> = ProposalItems[K][number];
 type Rename = { id: string; name: string };
 
 /** 一覧で名前として見せる値 */
-const NAME_KEYS = { mappy: "name", jenity: "label", rb: "purpose" } as const;
+const NAME_KEYS = { mappy: "name", jenity: "name", rb: "purpose" } as const;
 
 export function itemName(jammy: JammyKey, item: Item<JammyKey>): string {
   return (item as unknown as Record<string, string>)[NAME_KEYS[jammy]] ?? "";

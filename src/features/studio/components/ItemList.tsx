@@ -36,7 +36,7 @@ export function ItemList({ label, rows, removed, onUndo }: ItemListProps) {
       ref={listRef}
       tabIndex={-1}
       aria-label={label}
-      className="border-t-2 focus-visible:outline-none"
+      className="divide-y-2 border-t-2 focus-visible:outline-none"
     >
       {allRows}
     </ul>

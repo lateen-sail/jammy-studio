@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { SitemapView } from "@/features/studio/components/SitemapView";
@@ -47,32 +47,31 @@ function renderView(items: PageItem[]) {
 }
 
 describe("SitemapView", () => {
-  it("[2102] 各行に、名前、目的、親、種類、マッピーの理由が出る", () => {
+  it("[2102][7205] 各行に、名前、目的、親、種類、マッピーの理由が出る", () => {
     renderView(ITEMS);
 
     const rows = screen
       .getAllByRole("listitem")
       .map(({ textContent }) => textContent);
     expect(rows).toEqual([
-      "ホーム目的最近の記録を見る親の画面なし種類ページなぜ？\u3000最初に見る画面だよ！",
-      "本を探す目的書名で探す親の画面ホーム種類一覧なぜ？\u3000まず本を見つけるよ！",
+      "ホーム目的最近の記録を見る親の画面なし種類ページ最初に見る画面だよ！",
+      "本を探す目的書名で探す親の画面ホーム種類一覧まず本を見つけるよ！",
       "本屋のサイト目的本を買う親の画面なし種類外部リンク",
     ]);
   });
 
-  it("[2106] 図に、一覧でも確かめられるという説明がある", () => {
+  it("[2106][7205] 図と一覧が出て、図の説明は出ない", () => {
     renderView(ITEMS);
 
-    const figure = screen.getByRole("figure");
     expect(
-      within(figure).getByRole("img", { name: "サイトマップの図" }),
+      screen.getByRole("img", { name: "サイトマップの図" }),
     ).toBeInTheDocument();
-    expect(figure).toHaveTextContent("下の一覧でも確かめられます");
+    expect(screen.queryByText(/一覧でも確かめられます/)).toBeNull();
   });
 
   it("画面が1つもなければ、図を出さない", () => {
     renderView([]);
 
-    expect(screen.queryByRole("figure")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });

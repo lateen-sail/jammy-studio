@@ -36,7 +36,7 @@ export function ConfirmBar({
   const hintId = useId();
 
   return (
-    <div className="flex flex-col gap-3 border-t-2 pt-8">
+    <div className="flex flex-col gap-3">
       {isEmpty ? (
         <p id={hintId} className="text-body-sm font-bold sm:text-right">
           1つ以上あると確定できます
