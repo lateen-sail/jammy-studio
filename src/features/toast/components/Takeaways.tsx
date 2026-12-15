@@ -1,11 +1,9 @@
 import { cn } from "cn";
 import { type ComponentProps, useId, useRef } from "react";
 
-import { JAMMIES } from "@/components/my/art/jammies";
 import { Jammy } from "@/components/my/art/Jammy";
 import { JamShape } from "@/components/my/art/JamShape";
 import { Bubble } from "@/components/my/display/Bubble";
-import { Spread } from "@/components/my/display/Spread";
 import { LoadError } from "@/components/my/feedback/LoadError";
 import { Thinking } from "@/components/my/feedback/Thinking";
 import type { useTakeaways } from "@/features/toast/hooks/useTakeaways";
@@ -43,14 +41,10 @@ export function Takeaways({ takeaways, error, retry }: TakeawaysProps) {
       ref={sectionRef}
       tabIndex={-1}
       aria-labelledby={headingId}
-      className="border-b-2 focus-visible:outline-none"
+      className="relative border-b-2 focus-visible:outline-none"
     >
-      <h2
-        id={headingId}
-        className="border-b-2 bg-block-yellow px-6 py-6 font-display text-heading-2 md:px-10"
-      >
-        <span className="inline-block">ジャミーたちから、</span>
-        <Spread color="yellow">今日のポイント</Spread>
+      <h2 id={headingId} className="sr-only">
+        ジャミーたちから、今日のポイント
       </h2>
       {takeaways ? (
         <div className="grid md:grid-cols-3">
@@ -69,21 +63,15 @@ export function Takeaways({ takeaways, error, retry }: TakeawaysProps) {
                   size={224}
                   className="absolute -right-13.5 -bottom-23 -z-10"
                 />
-                <Bubble tail="bottom" className="wrap-anywhere">
+                <Bubble tail="bottom-center" className="wrap-anywhere">
                   {text}
                 </Bubble>
                 {/* 吹き出しのしっぽの下に、ジャミーを立たせる */}
-                <div className="flex items-end justify-end gap-3">
-                  <p className="font-display text-heading-2">
-                    {JAMMIES[jammy].name}
-                  </p>
-                  <Jammy
-                    jammy={jammy}
-                    size={96}
-                    decorative
-                    className="transition-[rotate] duration-300 group-hover:-rotate-3"
-                  />
-                </div>
+                <Jammy
+                  jammy={jammy}
+                  size={96}
+                  className="self-center transition-[rotate] duration-300 group-hover:-rotate-3"
+                />
               </article>
             );
           })}
