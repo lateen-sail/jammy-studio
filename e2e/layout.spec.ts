@@ -52,6 +52,27 @@ for (const path of PATHS) {
   });
 }
 
+for (const { width, inset } of [
+  { width: 390, inset: 24 },
+  { width: 1440, inset: 40 },
+  { width: 1920, inset: 40 },
+]) {
+  test(`[7212] 幅 ${width}px で、ヘッダーのロゴとメニューが画面の端から ${inset}px に並ぶ`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/works");
+
+    const header = page.getByRole("banner");
+    const logo = await header
+      .getByRole("link", { name: "Jammy Studio" })
+      .boundingBox();
+    const last = await header.getByRole("link", { name: "作品" }).boundingBox();
+    expect(logo?.x).toBe(inset);
+    expect((last?.x ?? 0) + (last?.width ?? 0)).toBeCloseTo(width - inset, 0);
+  });
+}
+
 test("[1402] アイコンを押すと、サンプルであることと保存の扱いが表示され、Esc で閉じる", async ({
   page,
 }) => {
