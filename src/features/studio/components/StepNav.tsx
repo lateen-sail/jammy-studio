@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Check, Lock } from "lucide-react";
-import type { ReactNode } from "react";
+import { Check, Circle, CircleDot, type LucideIcon } from "lucide-react";
 
 import { Jammy } from "@/components/my/art/Jammy";
-import { JamTag } from "@/components/my/display/JamTag";
 import { getStepState, isToastReady, type StepState } from "@/lib/stepState";
 import { JAMMY_KEYS, type JammyKey, type Work } from "@/types/work";
 
@@ -17,37 +15,32 @@ const STEPS = {
 } as const;
 
 const ITEM_CLASSES =
-  "group flex h-full items-end justify-between gap-2 px-1 pt-3 min-[24rem]:px-3 lg:px-4 xl:px-6";
+  "group flex h-full flex-col items-center justify-center gap-2 py-3 md:justify-between md:pb-0";
 const LINK_CLASSES = `${ITEM_CLASSES} focus-visible:-outline-offset-3`;
-const STATUS_CLASSES =
-  "flex items-center gap-1 font-sans text-caption font-bold";
 
-const STATUSES: Record<StepState, ReactNode> = {
-  done: (
-    <span className={STATUS_CLASSES}>
-      <Check className="size-3.5" strokeWidth={2.5} aria-hidden />
-      できた
-    </span>
-  ),
-  current: <JamTag className="whitespace-nowrap">いまここ</JamTag>,
-  next: <span className={STATUS_CLASSES}>つぎ</span>,
-  locked: (
-    <span className={STATUS_CLASSES}>
-      <Lock className="size-3.5" strokeWidth={2.5} aria-hidden />
-      まだ
-    </span>
-  ),
+/** 見えるのはアイコンだけにし、状態は読み上げで伝える */
+const STATES: Record<StepState, { icon: LucideIcon; text: string }> = {
+  done: { icon: Check, text: "できた" },
+  current: { icon: CircleDot, text: "いまここ" },
+  next: { icon: Circle, text: "つぎ" },
+  locked: { icon: Circle, text: "まだ" },
 };
 
-type StepLabelProps = { label: string; status: ReactNode };
+type StepLabelProps = { label: string; state: StepState };
 
-function StepLabel({ label, status }: StepLabelProps) {
+function StepLabel({ label, state }: StepLabelProps) {
+  const { icon: Icon, text } = STATES[state];
+
   return (
-    <span className="flex flex-col gap-1 pb-3">
-      <span className="font-display leading-normal whitespace-nowrap">
-        {label}
-      </span>
-      {status}
+    <span className="relative flex items-center gap-1 font-display leading-normal whitespace-nowrap">
+      {/* 開いているステップの点を、小さくても見える大きさにする */}
+      <Icon
+        className="size-4 shrink-0 [&>circle+circle]:[r:3px]"
+        strokeWidth={3}
+        aria-hidden
+      />
+      {label}
+      <span className="sr-only">{text}</span>
     </span>
   );
 }
@@ -58,13 +51,13 @@ export function StepNav({ work, current }: StepNavProps) {
 
   return (
     <nav aria-label="ステップ">
-      <ol className="grid h-full grid-cols-4 lg:grid-cols-[repeat(4,9rem)] xl:grid-cols-[repeat(4,11rem)]">
+      <ol className="grid h-full grid-cols-4 lg:grid-cols-[repeat(4,7rem)]">
         {JAMMY_KEYS.map((step) => {
           const { label, block } = STEPS[step];
           const state = getStepState(work, step, current);
           const content = (
             <>
-              <StepLabel label={label} status={STATUSES[state]} />
+              <StepLabel label={label} state={state} />
               <Jammy
                 jammy={step}
                 size={64}
@@ -74,7 +67,10 @@ export function StepNav({ work, current }: StepNavProps) {
             </>
           );
           return (
-            <li key={step} className={cn("overflow-hidden", block)}>
+            <li
+              key={step}
+              className={cn("overflow-hidden not-first:border-l-2", block)}
+            >
               {state === "locked" ? (
                 <div className={ITEM_CLASSES}>{content}</div>
               ) : (
@@ -91,29 +87,18 @@ export function StepNav({ work, current }: StepNavProps) {
             </li>
           );
         })}
-        <li className="overflow-hidden bg-block-orange">
+        <li className="overflow-hidden border-l-2 bg-block-orange">
           {canToast ? (
             <Link
               to="/toast/$workId"
               params={{ workId: work.id }}
               className={LINK_CLASSES}
             >
-              <StepLabel
-                label="設計書"
-                status={<span className={STATUS_CLASSES}>さいご</span>}
-              />
+              <StepLabel label="設計書" state="next" />
             </Link>
           ) : (
             <div className={ITEM_CLASSES}>
-              <StepLabel
-                label="設計書"
-                status={
-                  <span className={STATUS_CLASSES}>
-                    <Lock className="size-3.5" strokeWidth={2.5} aria-hidden />
-                    さいご
-                  </span>
-                }
-              />
+              <StepLabel label="設計書" state="locked" />
             </div>
           )}
         </li>
