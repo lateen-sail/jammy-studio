@@ -174,17 +174,25 @@ test("[2904] 作品がないとき、マッピーの案内からホームへ移�
   await expect(page).toHaveURL("/");
 });
 
-test("[2905] 作品の保存先が表示され、新しい作品を作りに行ける", async ({
+test("[7208] 見出しに説明と「新しい作品」のボタンがなく、更新日とステータスが題名の下に並ぶ", async ({
   page,
 }) => {
   await open(page);
 
-  await expect(
-    page.getByText("作品はこのブラウザにだけ保存されます", { exact: true }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "新しい作品" }).click();
-
-  await expect(page).toHaveURL("/");
+  const main = page.getByRole("main");
+  await expect(main.getByText("このブラウザにだけ保存")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "新しい作品" })).toHaveCount(0);
+  const row = rows(page).nth(1);
+  const [title, date, status] = await Promise.all(
+    [
+      row.getByRole("heading"),
+      row.getByText("2026-11-14"),
+      row.getByText("ジェニティのステップ"),
+    ].map((locator) => locator.boundingBox()),
+  );
+  expect(date?.y).toBeGreaterThan((title?.y ?? Infinity) + 20);
+  expect(date?.x).toBe(title?.x);
+  expect(Math.abs((status?.y ?? Infinity) - (date?.y ?? 0))).toBeLessThan(2);
 });
 
 test("[2901] 読み込めなかったときは、読み直せる", async ({ page }) => {
