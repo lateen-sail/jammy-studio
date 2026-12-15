@@ -56,17 +56,15 @@ export function HomeHero() {
         size={256}
         className="absolute -right-27.5 -bottom-13 -z-10 -rotate-12 md:-right-10.5 md:size-96"
       />
-      <div className="flex flex-col gap-4 px-6 pt-10 md:gap-5 md:px-10 md:pt-14">
-        <h1 className="font-display text-display">
-          アイデアを入れたら、
-          <wbr />
+      <div className="px-6 pt-10 md:px-10 md:pt-14">
+        <h1 className="font-display text-display-home">
+          <span className="inline-block">アイデアを入れて、</span>
+          <br />
           <span className="inline-block">
-            <Spread color="yellow">ジャミー</Spread>と設計しよう
+            <Spread color="yellow">ジャミー</Spread>たちと
           </span>
+          <span className="inline-block">一緒に設計しよう</span>
         </h1>
-        <p className="max-w-md leading-(--text-body--line-height) font-bold">
-          画面、データ、API。3人のジャミーが順番に提案して、なぜそうするのかを話します。
-        </p>
       </div>
       <div className="flex items-end justify-end px-6 md:px-10">
         <Jammy

@@ -62,6 +62,7 @@
 
 :root {
   --text-display-size: 2.5rem;
+  --text-display-home-size: 2.25rem;
   --text-heading-1-size: 2.25rem;
   --text-heading-2-size: 1.5rem;
 }
@@ -69,6 +70,7 @@
 @media (width >= 48rem) {
   :root {
     --text-display-size: 3.75rem;
+    --text-display-home-size: 3rem;
     --text-heading-1-size: 2.75rem;
     --text-heading-2-size: 1.875rem;
   }

@@ -47,7 +47,9 @@ function savedWorks(page: Page) {
   );
 }
 
-test("[402] ホームを開くとアプリの名前が出る", async ({ page }) => {
+test("[402][7201] ホームを開くとアプリの名前と見出しが出て、注意書きは出ない", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await expect(page.getByRole("link", { name: "Jammy Studio" })).toBeVisible();
@@ -55,9 +57,12 @@ test("[402] ホームを開くとアプリの名前が出る", async ({ page }) 
     page.getByRole("heading", {
       level: 1,
       // 折り返しの区切りと強調の帯で、読み上げる名前に空白が入る
-      name: /^アイデアを入れたら、\s*ジャミー\s*と設計しよう$/,
+      name: /^アイデアを入れて、\s*ジャミー\s*たちと\s*一緒に設計しよう$/,
     }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(/個人情報|ダミーのサンプル/),
+  ).toHaveCount(0);
 });
 
 test("[1103] サンプルは初回に読み込まない", async ({ page }) => {
@@ -149,25 +154,13 @@ test("[1904] ほかの文を送ると、共通のサンプルが結び付く", a
   ]);
 });
 
-test("[1905] 入力欄の近くに、個人情報の注意とダミーのサンプルの案内がある", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const form = page.getByRole("form", { name: "アイデアの入力" });
-
-  await expect(form).toContainText("個人情報は書かないでください");
-  await expect(form).toContainText(
-    "提案はダミーのサンプルです。見本のほかのアイデアには、共通のサンプルを返します。入力した内容は外部に送りません。",
-  );
-});
-
 test("[1906] ジャミーの吹き出しは、ホバーかフォーカスで出る。スマホでは常に出る", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/");
   const card = page.getByRole("article", { name: "マッピー" });
-  const bubble = card.getByText("まずは画面を並べてみよう");
+  const bubble = card.getByText("画面は全部で何枚？");
 
   if (isMobile) {
     await expect(bubble).toHaveCSS("opacity", "1");

@@ -40,6 +40,7 @@ describe("デザインの基礎", () => {
       "font-display",
       "font-en",
       "text-display",
+      "text-display-home",
       "text-heading-1",
       "text-body",
       "text-caption",

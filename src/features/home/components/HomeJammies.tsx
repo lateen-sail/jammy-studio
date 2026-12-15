@@ -22,7 +22,7 @@ export function HomeJammies() {
             <Spread color="orange">得意なこと</Spread>が
           </span>
           <br />
-          ちがう、<span className="inline-block">3人のジャミー</span>
+          ちがう<span className="inline-block">ジャミーたち</span>
         </h2>
         <SpreadLink
           to="/jammies"
