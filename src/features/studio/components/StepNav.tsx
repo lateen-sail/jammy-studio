@@ -35,7 +35,7 @@ function StepLabel({ label, state }: StepLabelProps) {
     <span className="relative flex items-center gap-1 font-display leading-normal whitespace-nowrap">
       {/* 開いているステップの点を、小さくても見える大きさにする */}
       <Icon
-        className="size-4 shrink-0 [&>circle+circle]:[r:3px]"
+        className="size-4 shrink-0 [&>[r='1']]:[r:3px]"
         strokeWidth={3}
         aria-hidden
       />
