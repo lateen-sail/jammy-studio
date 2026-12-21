@@ -11,32 +11,14 @@ type Result = { svg?: string };
 
 const FONT_FAMILY = '"Noto Sans JP", sans-serif';
 
-// Mermaid が図の id を付けて出すスタイルに勝つため、!important を付ける
-const THEME_CSS = `
-  .mindmap-node rect, .mindmap-node path, .mindmap-node polygon, .mindmap-node circle {
-    fill: var(--input) !important;
-    stroke: var(--border) !important;
-    stroke-width: 2px !important;
-  }
-  .mindmap-node line { display: none; }
-  .mindmap-node.section-root rect, .mindmap-node.section-root path {
-    fill: var(--block-black) !important;
-  }
-  .mindmap-node text { fill: var(--foreground) !important; text-anchor: middle; }
-  .mindmap-node.section-root text { fill: var(--block-black-foreground) !important; }
-  .edge { stroke: var(--border) !important; stroke-width: 2px !important; }
-`;
-
 async function loadMermaid() {
   const { default: mermaid } = await import("mermaid");
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
     suppressErrorRendering: true,
-    htmlLabels: false,
     theme: "base",
     fontFamily: FONT_FAMILY,
-    themeCSS: THEME_CSS,
   });
   return mermaid;
 }
@@ -48,7 +30,10 @@ async function renderDiagram(id: string, code: string, container: Element) {
     document.fonts.load(`16px ${FONT_FAMILY}`, code),
   ]);
   const { svg } = await mermaid.render(id, code, container);
-  return svg;
+  // Mermaid 13 は svg に名前のない role="img" を付ける。図の名前は外の要素が持つため、外す
+  return svg.replace(/^<svg[^>]*>/, (tag) =>
+    tag.replace(/ (role|aria-roledescription)="[^"]*"/g, ""),
+  );
 }
 
 type DiagramProps = { label: string; isLoading: boolean; svg?: string };
@@ -66,7 +51,7 @@ function Diagram({ label, isLoading, svg }: DiagramProps) {
     <div
       role="img"
       aria-label={label}
-      className="[&>svg]:mx-auto"
+      className="mermaid-theme [&>svg]:mx-auto"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

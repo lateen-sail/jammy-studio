@@ -144,9 +144,7 @@ test("[2105] 初回の JavaScript に mermaid が含まれない", async ({ page
 
 test("[2106] 図を読み込めなくても、一覧で確かめられる", async ({ page }) => {
   await seedWork(page, WORK);
-  await page.route(/\/assets\/mermaid\.core-[\w-]+\.js$/, (route) =>
-    route.abort(),
-  );
+  await page.route(/\/assets\/mermaid[\w.-]*\.js$/, (route) => route.abort());
   await page.goto(STUDIO);
 
   await expect(page.getByText("図を表示できませんでした")).toBeVisible();

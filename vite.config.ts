@@ -25,6 +25,18 @@ export default defineConfig({
     // フォントは data: にしない。CSP の font-src 'self' で止められるため
     assetsInlineLimit: (filePath) =>
       /\.woff2?$/.test(filePath) ? false : undefined,
+    rolldownOptions: {
+      output: {
+        // Mermaid 13 は @mermaid-js/* に分かれ、どれも dist/index.js のため名前が dist-* になる。
+        // 遅れて読み込む Mermaid のファイルを見分けられるよう、mermaid- を付ける
+        chunkFileNames: ({ moduleIds }) =>
+          moduleIds.some((id) =>
+            /[\\/]node_modules[\\/](mermaid|@mermaid-js)[\\/]/.test(id),
+          )
+            ? "assets/mermaid-[name]-[hash].js"
+            : "assets/[name]-[hash].js",
+      },
+    },
   },
   resolve: {
     alias: {
