@@ -208,3 +208,29 @@
     }
   }
 }
+
+/* Mermaid の図の色。Mermaid 13 は図に CSS を入れず、色を属性で付けるため、ページの CSS で上書きする */
+@utility mermaid-theme {
+  & .mindmap-node :is(rect, path, polygon, circle) {
+    fill: var(--input);
+    stroke: var(--border);
+    stroke-width: 2px;
+  }
+
+  & .mindmap-node.section-root :is(rect, path, circle) {
+    fill: var(--block-black);
+  }
+
+  & .mindmap-node text {
+    fill: var(--foreground);
+  }
+
+  & .mindmap-node.section-root text {
+    fill: var(--block-black-foreground);
+  }
+
+  & .edge {
+    stroke: var(--border);
+    stroke-width: 2px;
+  }
+}
