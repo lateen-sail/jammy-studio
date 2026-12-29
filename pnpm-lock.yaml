@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@fontsource/anton':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/mochiy-pop-one':
         specifier: ^5.3.1
         version: 5.3.1
@@ -586,8 +586,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/anton@5.3.1':
-    resolution: {integrity: sha512-pwBxmiujC534yqy9tn2AXtBTavn9tXFADurVOSJmcu6W3QFTNr4A9r+u/BP50dJBDljkByH+neXr7ISteKt0Fg==}
+  '@fontsource/anton@6.0.0':
+    resolution: {integrity: sha512-tDtaRfby+KwubnqnTvbRBjRez1K69O2KULKBWTi1Qqn/6/lfmrNOM4uJJO/QvhffaRlXNnmGIYmNBlIn9m8maQ==}
 
   '@fontsource/mochiy-pop-one@5.3.1':
     resolution: {integrity: sha512-Rk+4eb+NXAsP4RGpL+3nfAedQvLfZWB/XfGcp8T5ZCGFwN26EiVybfGBLGeLG3t5ZEINyZq+dB+5IB10oF7fEQ==}
@@ -4064,7 +4064,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/anton@5.3.1': {}
+  '@fontsource/anton@6.0.0': {}
 
   '@fontsource/mochiy-pop-one@5.3.1': {}
 
